@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router"
+import { Boxes, Heart } from "lucide-react"
 import { CardTile } from "../../components/card-tile"
 import { useCardSize } from "../../lib/card-size"
 import type { FlipPrinting } from "./set-flip-view"
@@ -6,9 +7,15 @@ import type { SetSection } from "./set-sections"
 
 /** The set's sections as headed card grids, for scanning a whole set at once. */
 export function SetGridView({
+  addingWantId,
+  onAddToCollection,
+  onAddToWants,
   onOpen,
   sections,
 }: {
+  addingWantId?: string | null
+  onAddToCollection: (printing: FlipPrinting) => void
+  onAddToWants: (printing: FlipPrinting) => void
   onOpen: (printing: FlipPrinting) => void
   sections: readonly SetSection<FlipPrinting>[]
 }) {
@@ -49,7 +56,20 @@ export function SetGridView({
                   finish={finishes.includes("nonfoil") ? null : finishes[0]}
                   count={printing.ownedCount}
                   countMin={1}
-                  showMenu={false}
+                  defaultActions={[]}
+                  menuActions={[
+                    {
+                      icon: <Boxes className="h-4 w-4" />,
+                      label: "Add to collection",
+                      onClick: () => onAddToCollection(printing),
+                    },
+                    {
+                      disabled: addingWantId === printing.scryfallId,
+                      icon: <Heart className="h-4 w-4" />,
+                      label: "Add to wants",
+                      onClick: () => onAddToWants(printing),
+                    },
+                  ]}
                   name={
                     printing.card ? (
                       <Link

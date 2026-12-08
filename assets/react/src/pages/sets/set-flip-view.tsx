@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router"
-import { ArrowRight, Maximize2 } from "lucide-react"
+import { ArrowRight, Boxes, Heart, Maximize2 } from "lucide-react"
 import type { CSSProperties } from "react"
 import { Button } from "../../components/ui/button"
 import { cn, titleize } from "../../lib/utils"
@@ -25,10 +25,16 @@ function FinishBadges({ finishes }: { finishes: FlipPrinting["finishes"] }) {
 }
 
 function CardDetails({
+  addingWant,
+  onAddToCollection,
+  onAddToWants,
   onOpen,
   printing,
   section,
 }: {
+  addingWant: boolean
+  onAddToCollection: () => void
+  onAddToWants: () => void
   onOpen: () => void
   printing: FlipPrinting
   section?: SetSection<FlipPrinting>
@@ -77,19 +83,31 @@ function CardDetails({
 
       <FinishBadges finishes={printing.finishes} />
 
-      <div className="flex flex-wrap gap-2">
-        <Button type="button" onClick={onOpen}>
-          <Maximize2 className="h-4 w-4" />
-          View up close
-        </Button>
-        {card ? (
-          <Button asChild variant="outline">
-            <Link to="/cards/$id" params={{ id: card.id }} viewTransition>
-              Card page
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+      <div className="space-y-2">
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
+          <Button type="button" onClick={onAddToCollection}>
+            <Boxes className="h-4 w-4" />
+            Add to collection
           </Button>
-        ) : null}
+          <Button type="button" variant="outline" disabled={addingWant} onClick={onAddToWants}>
+            <Heart className="h-4 w-4" />
+            Add to wants
+          </Button>
+        </div>
+        <div className="flex flex-wrap gap-2 pt-1">
+          <Button type="button" variant="ghost" size="sm" onClick={onOpen}>
+            <Maximize2 className="h-4 w-4" />
+            View up close
+          </Button>
+          {card ? (
+            <Button asChild variant="ghost" size="sm">
+              <Link to="/cards/$id" params={{ id: card.id }} viewTransition>
+                Card page
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
+          ) : null}
+        </div>
       </div>
     </div>
   )
@@ -150,15 +168,21 @@ function sectionMarks(items: readonly RiffleItem<FlipPrinting>[]) {
 }
 
 export function SetFlipView({
+  addingWantId,
   index,
   items,
+  onAddToCollection,
+  onAddToWants,
   onIndexChange,
   onOpen,
   sections,
   setName,
 }: {
+  addingWantId?: string | null
   index: number
   items: readonly RiffleItem<FlipPrinting>[]
+  onAddToCollection: (printing: FlipPrinting) => void
+  onAddToWants: (printing: FlipPrinting) => void
   onIndexChange: (index: number) => void
   onOpen: (printing: FlipPrinting, element: HTMLElement | null) => void
   sections: readonly SetSection<FlipPrinting>[]
@@ -228,8 +252,11 @@ export function SetFlipView({
         </div>
         {item?.kind === "card" ? (
           <CardDetails
+            addingWant={addingWantId === item.printing.scryfallId}
             printing={item.printing}
             section={sections.length > 1 ? section : undefined}
+            onAddToCollection={() => onAddToCollection(item.printing)}
+            onAddToWants={() => onAddToWants(item.printing)}
             onOpen={() =>
               onOpen(
                 item.printing,

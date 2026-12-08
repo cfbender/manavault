@@ -1,7 +1,7 @@
 import { useDrag } from "@use-gesture/react"
 import { AnimatePresence, motion, useReducedMotion, type Variants } from "motion/react"
 import { ChevronLeft, ChevronRight, X } from "lucide-react"
-import { useEffect, useRef, useState, type CSSProperties } from "react"
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react"
 import { useArtPalette } from "../lib/art-colors"
 import { PrintingFilmstrip } from "./printing-filmstrip"
 import ProfileCard from "./profile-card"
@@ -89,12 +89,14 @@ export type FullscreenPrinting = {
 export function FullscreenPrintingDialog({
   card,
   currentPrintingId,
+  headerActions,
   printings,
   onOpenChange,
   onPrintingChange,
 }: {
   card: FullscreenPrintingCard
   currentPrintingId: string | null
+  headerActions?: (printing: FullscreenPrinting) => ReactNode
   printings: readonly FullscreenPrinting[]
   onOpenChange: (open: boolean) => void
   onPrintingChange: (printingId: string) => void
@@ -151,6 +153,7 @@ export function FullscreenPrintingDialog({
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return
+      if (document.querySelectorAll('section[role="dialog"]').length > 1) return
 
       event.preventDefault()
       const step = event.key === "ArrowLeft" ? -1 : 1
@@ -264,16 +267,19 @@ export function FullscreenPrintingDialog({
                   </div>
                 ) : null}
               </div>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="fullscreen-printing-dialog__icon-button"
-                aria-label="Close full-screen card"
-                onClick={() => close(false)}
-              >
-                <X className="h-5 w-5" />
-              </Button>
+              <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                {headerActions?.(printing)}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="fullscreen-printing-dialog__icon-button"
+                  aria-label="Close full-screen card"
+                  onClick={() => close(false)}
+                >
+                  <X className="h-5 w-5" />
+                </Button>
+              </div>
             </div>
 
             <div

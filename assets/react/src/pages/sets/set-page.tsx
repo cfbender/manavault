@@ -1,5 +1,6 @@
+import { useMutation } from "@apollo/client/react"
 import { Link, useNavigate } from "@tanstack/react-router"
-import { ArrowLeft, Layers, ListFilter, Rows3 } from "lucide-react"
+import { ArrowLeft, Boxes, Heart, Layers, ListFilter, Rows3 } from "lucide-react"
 import { useEffect, useState } from "react"
 import { PageHeader } from "../../components/app-shell"
 import { EmptyState } from "../../components/card-image"
@@ -9,6 +10,7 @@ import { CardGridSkeleton } from "../../components/skeletons"
 import { SortDropdown } from "../../components/sort-dropdown"
 import { Button } from "../../components/ui/button"
 import { Switch } from "../../components/ui/switch"
+import { useToast } from "../../components/ui/toast"
 import { ToggleGroup, ToggleGroupItem } from "../../components/ui/toggle-group"
 import { morphCardFrom } from "../../lib/card-morph"
 import {
@@ -22,7 +24,12 @@ import {
 } from "../../lib/collection-filters"
 import { usePageTitle } from "../../lib/page-title"
 import { pluralize, titleize } from "../../lib/utils"
-import { CollectionFilterModal } from "../collection"
+import { CreateTradeWantFromCardDocument } from "../cards/data"
+import {
+  AddCollectionItemDialog,
+  CollectionFilterModal,
+  type AddCollectionItemInitialPrinting,
+} from "../collection"
 import { SetFlipView, type FlipPrinting } from "./set-flip-view"
 import { SetGridView } from "./set-grid-view"
 import { SetCompletion, SetSectionNav, SetSymbol } from "./set-parts"
@@ -60,6 +67,21 @@ export function SetPage(props: SetPageProps) {
   return <SetPageContent key={routeKey} routeKey={routeKey} {...props} />
 }
 
+function toInitialCollectionPrinting(printing: FlipPrinting): AddCollectionItemInitialPrinting {
+  return {
+    id: printing.id,
+    cardName: printing.card?.name || "Card",
+    collectorNumber: printing.collectorNumber,
+    finishes: printing.finishes,
+    imageUrl: printing.imageUrl,
+    rarity: printing.rarity,
+    scryfallId: printing.scryfallId,
+    setCode: printing.setCode,
+    setName: printing.setName,
+    typeLine: printing.card?.typeLine,
+  }
+}
+
 function SetPageContent({
   code,
   filterSearch,
@@ -69,10 +91,14 @@ function SetPageContent({
   view,
 }: SetPageProps & { routeKey: string }) {
   const navigate = useNavigate({ from: "/cards/sets/$code" })
+  const { showToast } = useToast()
   const [nameFilter, setNameFilter] = useState("")
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false)
   const [currentKey, setCurrentKey] = useState(() => lastPositions.get(routeKey) ?? null)
   const [upCloseId, setUpCloseId] = useState<string | null>(null)
+  const [addPrinting, setAddPrinting] = useState<AddCollectionItemInitialPrinting | null>(null)
+  const [addingWantId, setAddingWantId] = useState<string | null>(null)
+  const [createTradeWant] = useMutation(CreateTradeWantFromCardDocument)
   const filters = decodeCollectionFilters(filterSearch)
   const activeFilterCount = countActiveCollectionFilters(filters)
   const { error, items, loading, sections, set, totalPrintings, visible } = useSetCards({
@@ -90,6 +116,26 @@ function SetPageContent({
   useEffect(() => {
     if (currentKey) lastPositions.set(routeKey, currentKey)
   }, [currentKey, routeKey])
+
+  function addToCollection(printing: FlipPrinting) {
+    setAddPrinting(toInitialCollectionPrinting(printing))
+  }
+
+  function addToWants(printing: FlipPrinting) {
+    if (addingWantId === printing.scryfallId) return
+    setAddingWantId(printing.scryfallId)
+    void createTradeWant({ variables: { scryfallId: printing.scryfallId, quantity: 1 } })
+      .then(() => showToast(`${printing.card?.name || "Card"} added to wants`))
+      .catch((mutationError) =>
+        showToast(
+          mutationError instanceof Error ? mutationError.message : "Could not add to wants",
+          { tone: "info" },
+        ),
+      )
+      .finally(() =>
+        setAddingWantId((current) => (current === printing.scryfallId ? null : current)),
+      )
+  }
 
   function updateSearch(next: {
     filters?: CollectionFilterState
@@ -273,16 +319,22 @@ function SetPageContent({
         />
       ) : view === "flip" ? (
         <SetFlipView
+          addingWantId={addingWantId}
           index={index}
           items={items}
           sections={sections}
           setName={set?.name ?? code.toUpperCase()}
+          onAddToCollection={addToCollection}
+          onAddToWants={addToWants}
           onIndexChange={(next) => setCurrentKey(items[next]?.key ?? null)}
           onOpen={openUpClose}
         />
       ) : (
         <SetGridView
+          addingWantId={addingWantId}
           sections={sections}
+          onAddToCollection={addToCollection}
+          onAddToWants={addToWants}
           onOpen={(printing) => {
             setCurrentKey(printing.scryfallId)
             setUpCloseId(printing.scryfallId)
@@ -304,12 +356,48 @@ function SetPageContent({
       <FullscreenPrintingDialog
         card={{ name: set?.name ?? "" }}
         currentPrintingId={upCloseId}
+        headerActions={(active) => {
+          const target = visible.find((printing) => printing.scryfallId === active.scryfallId)
+          if (!target) return null
+          return (
+            <>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="fullscreen-printing-dialog__icon-button border px-2.5 sm:px-3"
+                aria-label="Add to collection"
+                onClick={() => addToCollection(target)}
+              >
+                <Boxes className="h-4 w-4" />
+                <span className="hidden sm:inline">Add to collection</span>
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="fullscreen-printing-dialog__icon-button border px-2.5 sm:px-3"
+                aria-label="Add to wants"
+                disabled={addingWantId === target.scryfallId}
+                onClick={() => addToWants(target)}
+              >
+                <Heart className="h-4 w-4" />
+                <span className="hidden sm:inline">Add to wants</span>
+              </Button>
+            </>
+          )
+        }}
         printings={upClosePrintings}
         onOpenChange={(open) => !open && setUpCloseId(null)}
         onPrintingChange={(id) => {
           setUpCloseId(id)
           setCurrentKey(id)
         }}
+      />
+      <AddCollectionItemDialog
+        initialPrinting={addPrinting}
+        open={Boolean(addPrinting)}
+        onOpenChange={(open) => !open && setAddPrinting(null)}
       />
     </>
   )

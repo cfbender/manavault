@@ -11,6 +11,7 @@ import {
 } from "react"
 import { cn } from "../../lib/utils"
 import { Button } from "./button"
+import { overlayLayers } from "./overlay-layers"
 
 type ToastTone = "success" | "info" | "error"
 
@@ -100,7 +101,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             onDismiss={() => dismissToast(toast.id)}
           />
         ))}
-        <ToastPrimitive.Viewport className="toast toast-bottom toast-end pointer-events-none z-[90] w-auto max-w-[calc(100vw-2rem)] p-4 outline-none sm:max-w-sm" />
+        <ToastPrimitive.Viewport
+          className="toast toast-bottom toast-end pointer-events-none w-auto max-w-[calc(100vw-2rem)] p-4 outline-none sm:max-w-sm"
+          style={{ zIndex: overlayLayers.toast }}
+        />
       </ToastPrimitive.Provider>
     </ToastContext.Provider>
   )
