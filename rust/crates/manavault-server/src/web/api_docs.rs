@@ -40,24 +40,45 @@ pub const UI_PATH: &str = "/docs/rest";
     info(
         title = "ManaVault personal API",
         version = env!("CARGO_PKG_VERSION"),
-        description = "The read-only HTTP API for trusted applications that need the state of \
-                       one ManaVault instance. A personal API key grants read access to the \
-                       decks owned by that instance and nothing else: there is no access to \
-                       another instance and no way to change anything.\n\n\
+        description = "The read-only HTTP API for trusted applications, scripts, and AI \
+                       assistants that need the state of one ManaVault instance. A personal \
+                       API key grants read access to the collection and decks owned by that \
+                       instance and nothing else: there is no access to another instance and \
+                       no way to change anything.\n\n\
                        Every operation needs `Authorization: Bearer mvk_...`. Cookies and CSRF \
-                       headers play no part, so a server-side client can call the API \
-                       directly. Create a key under Settings and select **Authorize** above to \
-                       try an operation against this instance; the key is held in the page only \
-                       and is not written to browser storage."
+                       headers play no part, so a script or server-side client can call the \
+                       API directly. Create a key under Settings and select **Authorize** \
+                       above to try an operation against this instance; the key is held in the \
+                       page only and is not written to browser storage."
     ),
-    tags((
-        name = "Decks",
-        description = "The decks owned by this ManaVault instance."
-    )),
-    paths(api_v1::decks),
+    tags(
+        (
+            name = "Decks",
+            description = "The decks owned by this ManaVault instance and their cards by zone."
+        ),
+        (
+            name = "Collection",
+            description = "The collection items owned by this ManaVault instance and decklist availability checks."
+        )
+    ),
+    paths(
+        api_v1::decks::decks,
+        api_v1::decks::deck,
+        api_v1::collection::collection,
+        api_v1::collection_check::collection_check
+    ),
     components(schemas(
-        api_v1::DeckIndex,
-        api_v1::ApiDeck,
+        api_v1::decks::DeckIndex,
+        api_v1::decks::ApiDeck,
+        api_v1::decks::ApiDeckDetail,
+        api_v1::decks::ApiDeckZones,
+        api_v1::decks::ApiDeckCard,
+        api_v1::collection::CollectionIndex,
+        api_v1::collection::ApiCollectionItem,
+        api_v1::collection::ApiCollectionLocation,
+        api_v1::collection_check::CollectionCheckRequest,
+        api_v1::collection_check::ApiCollectionCheckResult,
+        api_v1::collection_check::ApiCollectionCheckCard,
         api_v1::Pagination,
         api_v1::ApiError,
         api_v1::ApiErrorBody,
@@ -350,7 +371,73 @@ mod tests {
         );
         assert_eq!(
             at(&document, "/components/schemas/ApiErrorCode/enum"),
-            &json!(["unauthorized", "rate_limited", "internal_error"])
+            &json!([
+                "unauthorized",
+                "bad_request",
+                "not_found",
+                "rate_limited",
+                "internal_error"
+            ])
+        );
+    }
+
+    #[test]
+    fn describes_the_deck_detail_collection_and_check_operations() {
+        let document = document();
+
+        let get_deck = at(&document, "/paths/~1api~1v1~1decks~1{id}/get");
+        assert_eq!(get_deck["operationId"], "getDeck");
+        assert_eq!(get_deck["tags"], json!(["Decks"]));
+        assert_eq!(get_deck["security"], json!([{"bearer_auth": []}]));
+        let mut deck_statuses: Vec<&str> = get_deck["responses"]
+            .as_object()
+            .unwrap()
+            .keys()
+            .map(String::as_str)
+            .collect();
+        deck_statuses.sort_unstable();
+        assert_eq!(deck_statuses, ["200", "401", "404", "429", "500"]);
+
+        let collection = at(&document, "/paths/~1api~1v1~1collection/get");
+        assert_eq!(collection["operationId"], "listCollection");
+        assert_eq!(collection["tags"], json!(["Collection"]));
+        assert_eq!(collection["security"], json!([{"bearer_auth": []}]));
+        let param_names: Vec<&str> = collection["parameters"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|p| p["name"].as_str().unwrap())
+            .collect();
+        assert_eq!(
+            param_names,
+            [
+                "page",
+                "per_page",
+                "q",
+                "oracle_id",
+                "location",
+                "unallocated_only"
+            ]
+        );
+
+        let check = at(&document, "/paths/~1api~1v1~1collection~1check/post");
+        assert_eq!(check["operationId"], "checkCollection");
+        assert_eq!(check["tags"], json!(["Collection"]));
+        assert_eq!(check["security"], json!([{"bearer_auth": []}]));
+        let mut check_statuses: Vec<&str> = check["responses"]
+            .as_object()
+            .unwrap()
+            .keys()
+            .map(String::as_str)
+            .collect();
+        check_statuses.sort_unstable();
+        assert_eq!(check_statuses, ["200", "400", "401", "429", "500"]);
+        assert_eq!(
+            at(
+                &document,
+                "/paths/~1api~1v1~1collection~1check/post/requestBody/content/application~1json/schema"
+            ),
+            &json!({"$ref": "#/components/schemas/CollectionCheckRequest"})
         );
     }
 }

@@ -79,8 +79,9 @@ export function ApiKeysSection() {
             <div>
               <h2 className="text-2xl font-black tracking-normal">Personal API keys</h2>
               <p className="mt-1 max-w-3xl text-sm text-base-content/60">
-                Connect The Gathering or another trusted application to your decks. Keys are
-                read-only and grant access to every deck in this ManaVault instance.
+                Connect The Gathering, scripts, or other trusted applications to your collection and
+                decks. Keys are read-only and grant access to your collection and decks in this
+                ManaVault instance.
               </p>
             </div>
           </div>

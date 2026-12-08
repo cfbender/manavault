@@ -13,7 +13,11 @@ use manavault_server::test_support::TestApp;
 
 use super::share::pages::shared_deck;
 use super::share::protection::limited;
-use super::share::{decks, get};
+use super::share::{
+    add_card, api_get, api_post_json, decks, get, insert_allocation, insert_collection_item,
+    insert_deck, insert_location,
+};
+use manavault_catalog::testing::fixtures;
 
 /// `GET /api-docs/openapi.json`.
 async fn document(app: &TestApp) -> Value {
@@ -69,16 +73,35 @@ fn assert_nulls_are_documented(document: &Value, schema: &str, object: &Value, c
         if !value.is_null() {
             continue;
         }
-        let types = &documented[field]["type"];
-        let nullable = types == "null"
-            || types
+        let prop = &documented[field];
+        let nullable = prop["type"] == "null"
+            || prop["type"]
                 .as_array()
-                .is_some_and(|types| types.iter().any(|kind| kind == "null"));
+                .is_some_and(|types| types.iter().any(|kind| kind == "null"))
+            || prop["oneOf"]
+                .as_array()
+                .is_some_and(|variants| variants.iter().any(|v| v["type"] == "null"));
         assert!(
             nullable,
-            "{case}: {schema}.{field} is null, which the document does not allow"
+            "{case}: {schema}.{field} is null, which the document does not allow (schema: {prop})"
         );
     }
+}
+
+/// Checks that an object's keys match `schema` and nulls are allowed.
+fn assert_object_matches_schema(document: &Value, schema: &str, object: &Value, case: &str) {
+    let expected = properties(document, schema);
+    let keys: BTreeSet<String> = object
+        .as_object()
+        .unwrap_or_else(|| panic!("{case}: expected object for {schema}"))
+        .keys()
+        .cloned()
+        .collect();
+    assert_eq!(
+        keys, expected,
+        "{case}: {schema} uses undocumented or missing fields"
+    );
+    assert_nulls_are_documented(document, schema, object, case);
 }
 
 /// The official `OpenAPI` 3.1 meta-schemas, vendored so the test needs no
@@ -314,4 +337,143 @@ async fn a_real_response_uses_exactly_the_documented_fields() {
     );
     // The request asked as `attacker.example`; nothing may echo it back.
     assert!(!response.text().contains("attacker.example"));
+}
+
+#[tokio::test]
+async fn real_responses_and_examples_for_new_endpoints_match_the_openapi_schemas() {
+    let app = TestApp::new().await;
+    app.import_cards(&[fixtures::legal_commander_card(), fixtures::black_lotus()])
+        .await;
+    let binder = insert_location(&app, "Main Binder", "binder").await;
+    let item_filed = insert_collection_item(
+        &app,
+        "scryfall-printing-1",
+        2,
+        "nonfoil",
+        "near_mint",
+        "en",
+        Some(binder),
+    )
+    .await;
+    let _item_unfiled = insert_collection_item(
+        &app,
+        "scryfall-printing-test-commander",
+        1,
+        "foil",
+        "near_mint",
+        "en",
+        None,
+    )
+    .await;
+    let deck_id = insert_deck(&app, "Cmd Deck", "commander", "active").await;
+    add_card(
+        &app,
+        deck_id,
+        "oracle-test-commander",
+        1,
+        "commander",
+        "foil",
+        Some("scryfall-printing-test-commander"),
+    )
+    .await;
+    let main_card = add_card(&app, deck_id, "oracle-1", 1, "mainboard", "nonfoil", None).await;
+    insert_allocation(&app, main_card, item_filed, 1).await;
+
+    let (_key, secret) = manavault_core::api_keys::create(app.db(), "Docs")
+        .await
+        .unwrap();
+    let auth = format!("Bearer {secret}");
+    let document = document(&app).await;
+
+    // GET /api/v1/decks/{id}
+    let deck_resp = api_get(&app, &format!("/api/v1/decks/{deck_id}"), Some(&auth))
+        .await
+        .json();
+    let check_deck_detail = |value: &Value, case: &str| {
+        assert_object_matches_schema(&document, "ApiDeckDetail", value, case);
+        assert_object_matches_schema(&document, "ApiDeckZones", &value["zones"], case);
+        for zone in ["commander", "mainboard", "considering"] {
+            for card in value["zones"][zone].as_array().unwrap() {
+                assert_object_matches_schema(&document, "ApiDeckCard", card, case);
+            }
+        }
+    };
+    check_deck_detail(&deck_resp, "real GET /api/v1/decks/{id}");
+    for (name, example) in document["paths"]["/api/v1/decks/{id}"]["get"]["responses"]["200"]
+        ["content"]["application/json"]["examples"]
+        .as_object()
+        .unwrap()
+    {
+        check_deck_detail(&example["value"], name);
+    }
+
+    // 404 example matches real 404
+    let missing = api_get(&app, "/api/v1/decks/99999", Some(&auth)).await;
+    assert_eq!(missing.status, 404);
+    assert_eq!(
+        missing.json(),
+        document["paths"]["/api/v1/decks/{id}"]["get"]["responses"]["404"]["content"]["application/json"]
+            ["example"]
+    );
+
+    // GET /api/v1/collection
+    let coll_resp = api_get(&app, "/api/v1/collection", Some(&auth))
+        .await
+        .json();
+    let check_collection = |value: &Value, case: &str| {
+        assert_object_matches_schema(&document, "CollectionIndex", value, case);
+        assert_object_matches_schema(&document, "Pagination", &value["pagination"], case);
+        for item in value["data"].as_array().unwrap() {
+            assert_object_matches_schema(&document, "ApiCollectionItem", item, case);
+            if !item["location"].is_null() {
+                assert_object_matches_schema(
+                    &document,
+                    "ApiCollectionLocation",
+                    &item["location"],
+                    case,
+                );
+            }
+        }
+    };
+    check_collection(&coll_resp, "real GET /api/v1/collection");
+    for (name, example) in document["paths"]["/api/v1/collection"]["get"]["responses"]["200"]
+        ["content"]["application/json"]["examples"]
+        .as_object()
+        .unwrap()
+    {
+        check_collection(&example["value"], name);
+    }
+
+    // POST /api/v1/collection/check
+    let check_resp = api_post_json(
+        &app,
+        "/api/v1/collection/check",
+        r#"{"text":"2 Black Lotus\n1 Unknown"}"#,
+        Some(&auth),
+    )
+    .await
+    .json();
+    let check_result = |value: &Value, case: &str| {
+        assert_object_matches_schema(&document, "ApiCollectionCheckResult", value, case);
+        for card in value["cards"].as_array().unwrap() {
+            assert_object_matches_schema(&document, "ApiCollectionCheckCard", card, case);
+        }
+    };
+    check_result(&check_resp, "real POST /api/v1/collection/check");
+    for (name, example) in document["paths"]["/api/v1/collection/check"]["post"]["responses"]["200"]
+        ["content"]["application/json"]["examples"]
+        .as_object()
+        .unwrap()
+    {
+        check_result(&example["value"], name);
+    }
+
+    // 400 example matches real 400 on empty payload
+    let bad = api_post_json(&app, "/api/v1/collection/check", "{}", Some(&auth)).await;
+    assert_eq!(bad.status, 400);
+    assert_eq!(
+        bad.json(),
+        document["paths"]["/api/v1/collection/check"]["post"]["responses"]["400"]["content"]["application/json"]
+            ["example"]
+    );
 }

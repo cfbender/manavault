@@ -134,12 +134,93 @@ pub(crate) async fn get(app: &TestApp, path: &str) -> Sent {
 /// `GET /api/v1/decks`. Always asks as a hostile `Host`, since every URL in the
 /// response is built from configuration and none may echo the request's.
 pub(crate) async fn decks(app: &TestApp, query: &str, authorization: Option<&str>) -> Sent {
-    let mut request =
-        Request::get(format!("/api/v1/decks{query}")).header("host", "attacker.example");
+    api_get(app, &format!("/api/v1/decks{query}"), authorization).await
+}
+
+/// `GET` against `/api/v1/...` with a hostile `Host` header.
+pub(crate) async fn api_get(app: &TestApp, path: &str, authorization: Option<&str>) -> Sent {
+    let mut request = Request::get(path).header("host", "attacker.example");
     if let Some(value) = authorization {
         request = request.header("authorization", value);
     }
     send(app, request.body(Body::empty()).unwrap()).await
+}
+
+/// `POST` JSON against `/api/v1/...` with a hostile `Host` header.
+pub(crate) async fn api_post_json(
+    app: &TestApp,
+    path: &str,
+    body: &str,
+    authorization: Option<&str>,
+) -> Sent {
+    let mut request = Request::post(path)
+        .header("host", "attacker.example")
+        .header("content-type", "application/json");
+    if let Some(value) = authorization {
+        request = request.header("authorization", value);
+    }
+    send(app, request.body(Body::from(body.to_owned())).unwrap()).await
+}
+
+/// Inserts a storage location; returns its id.
+pub(crate) async fn insert_location(app: &TestApp, name: &str, kind: &str) -> i64 {
+    sqlx::query_scalar(
+        "INSERT INTO locations (name, kind, stickers, inserted_at, updated_at)
+         VALUES (?1, ?2, '[]', ?3, ?3) RETURNING id",
+    )
+    .bind(name)
+    .bind(kind)
+    .bind(T)
+    .fetch_one(app.db())
+    .await
+    .unwrap()
+}
+
+/// Inserts a collection item; returns its id.
+pub(crate) async fn insert_collection_item(
+    app: &TestApp,
+    scryfall_id: &str,
+    quantity: i64,
+    finish: &str,
+    condition: &str,
+    language: &str,
+    location_id: Option<i64>,
+) -> i64 {
+    sqlx::query_scalar(
+        "INSERT INTO collection_items
+            (scryfall_id, quantity, condition, language, finish, location_id, inserted_at, updated_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7) RETURNING id",
+    )
+    .bind(scryfall_id)
+    .bind(quantity)
+    .bind(condition)
+    .bind(language)
+    .bind(finish)
+    .bind(location_id)
+    .bind(T)
+    .fetch_one(app.db())
+    .await
+    .unwrap()
+}
+
+/// Allocates `quantity` copies of `collection_item_id` to `deck_card_id`.
+pub(crate) async fn insert_allocation(
+    app: &TestApp,
+    deck_card_id: i64,
+    collection_item_id: i64,
+    quantity: i64,
+) {
+    sqlx::query(
+        "INSERT INTO deck_allocations (deck_card_id, collection_item_id, quantity, inserted_at, updated_at)
+         VALUES (?1, ?2, ?3, ?4, ?4)",
+    )
+    .bind(deck_card_id)
+    .bind(collection_item_id)
+    .bind(quantity)
+    .bind(T)
+    .execute(app.db())
+    .await
+    .unwrap();
 }
 
 /// `POST /share/graphql` with a JSON body.

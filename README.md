@@ -179,8 +179,9 @@ same instance is reached under more than one hostname, list the extra origins in
   the browser pipeline.
 - [Improving card recognition](https://github.com/cfbender/oracle/blob/main/CONTRIBUTING.md) -
   train, test, and contribute data for the scanner's models (in Oracle).
-- [Personal API](docs/api.md) - create read-only API keys and list decks for
-  integrations such as The Gathering.
+- [Personal API](docs/api.md) - create read-only API keys to read your
+  collection, decks, and decklist checks from integrations, scripts, or AI
+  assistants.
 - [Android builds](docs/android.md) - official APK behavior, Share/Open with
   imports, custom domains, App Links, and release signing.
 - [Development](docs/development.md) - local setup, tests, codegen, and native
