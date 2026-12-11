@@ -59,6 +59,8 @@ export const AISettingsDocument = graphql(`
       provider
       model
       deckAnalysisInstructions
+      aiTagsEnabled
+      useMainModelForTags
       decisionModel
       reasoningEffort
       hasApiKey
@@ -73,6 +75,8 @@ export const UpdateAISettingsDocument = graphql(`
         provider
         model
         deckAnalysisInstructions
+        aiTagsEnabled
+        useMainModelForTags
         decisionModel
         reasoningEffort
         hasApiKey

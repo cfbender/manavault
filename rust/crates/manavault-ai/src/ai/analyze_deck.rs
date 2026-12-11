@@ -134,9 +134,26 @@ pub async fn analyze_payload(
     payload: &Payload,
     tools: &[Tool],
 ) -> Result<Analysis, AiError> {
+    analyze_payload_with_options(state, settings, payload, tools, false).await
+}
+
+async fn analyze_payload_with_options(
+    state: &AppState,
+    settings: &Configured,
+    payload: &Payload,
+    tools: &[Tool],
+    include_card_assignments: bool,
+) -> Result<Analysis, AiError> {
     let raw = match settings.provider()? {
         Provider::OpenRouter => {
-            openrouter::analyze_deck(state, settings, &payload.value, tools).await
+            openrouter::analyze_deck(
+                state,
+                settings,
+                &payload.value,
+                tools,
+                include_card_assignments,
+            )
+            .await
         }
     }?;
     deck_analysis::normalize_result(
@@ -176,7 +193,10 @@ pub async fn run(state: &AppState, deck: &DeckInfo) -> Result<SavedAnalysis, Run
         },
         &cards,
     );
-    let analysis = analyze_payload(state, &settings, &payload, &Tool::ALL).await?;
+    let tag_in_analysis = settings.ai_tags_enabled && settings.use_main_model_for_tags;
+    let analysis =
+        analyze_payload_with_options(state, &settings, &payload, &Tool::ALL, tag_in_analysis)
+            .await?;
     let saved = SavedAnalysis {
         ai_analysis: deck_analysis::render_markdown(&analysis),
         ai_analysis_model: settings.model.clone(),
@@ -189,12 +209,30 @@ pub async fn run(state: &AppState, deck: &DeckInfo) -> Result<SavedAnalysis, Run
     };
     match decks::save_analysis(&state.db, deck.id, &saved).await {
         Ok(()) => {
-            // Best effort: the Roles grouping fills any gaps when it is opened.
-            if let Err(error) = card_categories::assign(state, Some(&settings), deck.id).await {
-                tracing::warn!(
-                    "Card category assignment failed deck_id={} reason={error}",
-                    deck.id
-                );
+            if settings.ai_tags_enabled {
+                if tag_in_analysis {
+                    if let Err(error) = card_categories::save_from_analysis(
+                        state,
+                        &settings,
+                        deck.id,
+                        &analysis.card_categories,
+                        &analysis.card_assignments,
+                    )
+                    .await
+                    {
+                        tracing::warn!(
+                            "Saving analysis card categories failed deck_id={} reason={error}",
+                            deck.id
+                        );
+                    }
+                } else if let Err(error) =
+                    card_categories::assign(state, Some(&settings), deck.id).await
+                {
+                    tracing::warn!(
+                        "Card category assignment failed deck_id={} reason={error}",
+                        deck.id
+                    );
+                }
             }
             Ok(saved)
         }

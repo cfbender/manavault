@@ -50,6 +50,9 @@ pub struct Analysis {
     pub custom_sections: Vec<CustomSection>,
     /// Empty when the provider returned none.
     pub card_categories: Vec<CardCategory>,
+    /// Optional `(card_name, category_name)` pairs returned when the analysis
+    /// model itself assigns card categories.
+    pub card_assignments: Vec<(String, String)>,
 }
 
 fn field<'a>(map: &'a Map<String, Value>, key: &str) -> Option<&'a Value> {
@@ -131,6 +134,38 @@ fn card_categories(map: &Map<String, Value>) -> Vec<CardCategory> {
     categories
 }
 
+/// `(card_name, category_name)` assignments returned directly by the main
+/// model, filtered to categories present in `categories` or `"Other"` (case-
+/// insensitive, canonicalized to the declared category name).
+fn card_assignments(
+    map: &Map<String, Value>,
+    categories: &[CardCategory],
+) -> Vec<(String, String)> {
+    let entries = field(map, "card_assignments").and_then(Value::as_array);
+    let mut assignments = Vec::new();
+    for entry in entries.into_iter().flatten() {
+        let Some(entry) = entry.as_object() else {
+            continue;
+        };
+        let (Some(card), Some(raw_category)) = (string(entry, "card"), string(entry, "category"))
+        else {
+            continue;
+        };
+        let canonical = if raw_category.eq_ignore_ascii_case("other") {
+            Some("Other".to_owned())
+        } else {
+            categories
+                .iter()
+                .find(|category| category.name.eq_ignore_ascii_case(&raw_category))
+                .map(|category| category.name.clone())
+        };
+        if let Some(category) = canonical {
+            assignments.push((card, category));
+        }
+    }
+    assignments
+}
+
 fn bracket(map: &Map<String, Value>, key: &str) -> Option<i64> {
     field(map, key)
         .and_then(Value::as_i64)
@@ -180,6 +215,8 @@ pub fn normalize(
 ) -> Result<Analysis, String> {
     let map = result.as_object().ok_or_else(|| INVALID.to_owned())?;
     let incomplete = || INCOMPLETE.to_owned();
+    let categories = card_categories(map);
+    let assignments = card_assignments(map, &categories);
     let mut analysis = Analysis {
         summary: string(map, "summary").ok_or_else(incomplete)?,
         game_plan: string(map, "game_plan").ok_or_else(incomplete)?,
@@ -193,7 +230,8 @@ pub fn normalize(
         consistency: string_list(map, "consistency").ok_or_else(incomplete)?,
         mulligan_guide: string_list(map, "mulligan_guide").ok_or_else(incomplete)?,
         custom_sections: custom_sections(map).ok_or_else(incomplete)?,
-        card_categories: card_categories(map),
+        card_categories: categories,
+        card_assignments: assignments,
         official_bracket: None,
         play_bracket: None,
         bracket_rating: None,

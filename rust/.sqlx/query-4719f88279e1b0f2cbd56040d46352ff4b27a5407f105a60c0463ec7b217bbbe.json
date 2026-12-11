@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE ai_settings SET provider = ?1, api_key = ?2, model = ?3,\n           deck_analysis_instructions = ?4, ai_tags_enabled = ?5,\n           use_main_model_for_tags = ?6, decision_model = ?7, reasoning_effort = ?8,\n           updated_at = ?9 WHERE id = ?10",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 10
+    },
+    "nullable": []
+  },
+  "hash": "4719f88279e1b0f2cbd56040d46352ff4b27a5407f105a60c0463ec7b217bbbe"
+}

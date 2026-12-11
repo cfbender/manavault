@@ -502,13 +502,19 @@ collection.
 
 Each saved-deck analysis also names the deck's own card roles, such as
 "Cast-from-exile payoffs" or "-1/-1 counter engines", with standard roles like
-Ramp and Lands. After the analysis, a decision model sorts every non-commander
-card into one of those roles, or Other, with the commander as context. It uses
-the same OpenRouter key and defaults to Jev (`typesafe/jev-1.13`); change it
-under **Settings -> AI -> AI tags**, where saving checks the model with one
-small request. Decks with roles open grouped by **AI Tag**, the first grouping
-option; decks without them do not offer it. Assignments are saved, so only cards added since the last assignment
-are sent; a new analysis or commander reassigns the deck.
+Ramp and Lands. By default, a decision model sorts every non-commander card
+into one of those roles, or Other, with the commander as context, sending cards
+in batches of up to 20 per request and stopping early if OpenRouter reports a
+credit or rate limit. It uses the same OpenRouter key and defaults to Jev
+(`typesafe/jev-1.13`); configure it under **Settings -> AI -> AI tags**, where
+saving checks the decision model against OpenRouter's catalog without spending
+credits. You can also turn AI card tagging off while keeping deck analysis, or
+enable **Use the main model for card tagging** so the deck analysis model tags
+cards inside the analysis request instead of calling a separate decision model.
+Decks with roles open grouped by **AI Tag**, the first grouping option; decks
+without them (or when AI card tagging is off) do not offer it. Assignments are
+saved, so only cards added since the last assignment are sent; a new analysis,
+tagging mode/model change, or commander change reassigns the deck.
 
 ### Commander brackets
 

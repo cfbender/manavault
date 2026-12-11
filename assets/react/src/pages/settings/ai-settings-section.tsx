@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../components/ui/select"
+import { Switch } from "../../components/ui/switch"
 import { Textarea } from "../../components/ui/textarea"
 import { useToast } from "../../components/ui/toast"
 import type { AiSettingsQuery } from "../../gql/graphql"
@@ -75,6 +76,8 @@ function AISettingsForm({ settings }: { settings: AISettings }) {
   const [deckAnalysisInstructions, setDeckAnalysisInstructions] = useState(
     settings.deckAnalysisInstructions ?? "",
   )
+  const [aiTagsEnabled, setAiTagsEnabled] = useState(settings.aiTagsEnabled)
+  const [useMainModelForTags, setUseMainModelForTags] = useState(settings.useMainModelForTags)
   const [decisionModel, setDecisionModel] = useState(settings.decisionModel)
   const [reasoningEffort, setReasoningEffort] = useState(settings.reasoningEffort ?? "")
   const lookupModel = useDebouncedValue(model.trim(), 400)
@@ -101,6 +104,8 @@ function AISettingsForm({ settings }: { settings: AISettings }) {
           provider,
           model,
           deckAnalysisInstructions,
+          aiTagsEnabled,
+          useMainModelForTags,
           decisionModel,
           reasoningEffort: effort || null,
           ...(apiKey.trim() ? { apiKey } : {}),
@@ -110,6 +115,8 @@ function AISettingsForm({ settings }: { settings: AISettings }) {
         const nextSettings = data.updateAiSettings?.aiSettings
         setApiKey("")
         if (nextSettings) {
+          setAiTagsEnabled(nextSettings.aiTagsEnabled)
+          setUseMainModelForTags(nextSettings.useMainModelForTags)
           setDecisionModel(nextSettings.decisionModel)
           setReasoningEffort(nextSettings.reasoningEffort ?? "")
           client.writeQuery({ query: AISettingsDocument, data: { aiSettings: nextSettings } })
@@ -251,23 +258,55 @@ function AISettingsForm({ settings }: { settings: AISettings }) {
         <div className="border-t border-base-300 pt-5">
           <h3 className="text-lg font-black">AI tags</h3>
           <p className="mt-1 max-w-[72ch] text-sm text-base-content/60">
-            After an analysis, a decision model sorts each card into the deck&apos;s AI tags.
-            Changing the model re-sorts each deck the next time it opens.
+            Sort each deck&apos;s cards into deck-specific roles named by the analysis. Turn this
+            off to keep deck analysis without AI card tagging.
           </p>
-          <div className="mt-4 max-w-md">
-            <Field
-              label="Decision model ID"
-              htmlFor="ai-decision-model"
-              help="An OpenRouter decision model. Leave blank for typesafe/jev-1.13."
-            >
-              <Input
-                id="ai-decision-model"
-                value={decisionModel}
-                onChange={(event) => setDecisionModel(event.target.value)}
-                placeholder="typesafe/jev-1.13"
-                autoComplete="off"
+          <div className="mt-4 flex flex-col gap-4">
+            <label className="flex items-center gap-3 text-sm font-bold">
+              <Switch
+                id="ai-tags-enabled"
+                checked={aiTagsEnabled}
+                onCheckedChange={setAiTagsEnabled}
               />
-            </Field>
+              Enable AI card tagging
+            </label>
+
+            {aiTagsEnabled ? (
+              <>
+                <div className="flex flex-col gap-1">
+                  <label className="flex items-center gap-3 text-sm font-bold">
+                    <Switch
+                      id="ai-tags-use-main-model"
+                      checked={useMainModelForTags}
+                      onCheckedChange={setUseMainModelForTags}
+                    />
+                    Use the main model for card tagging
+                  </label>
+                  <p className="max-w-[72ch] pl-12 text-xs text-base-content/60">
+                    Tags cards inside the deck analysis request instead of calling a separate
+                    OpenRouter decision model. Useful on free-tier or request-limited accounts.
+                  </p>
+                </div>
+
+                {!useMainModelForTags ? (
+                  <div className="max-w-md">
+                    <Field
+                      label="Decision model ID"
+                      htmlFor="ai-decision-model"
+                      help="An OpenRouter decision model. Cards are sent in batches. Leave blank for typesafe/jev-1.13."
+                    >
+                      <Input
+                        id="ai-decision-model"
+                        value={decisionModel}
+                        onChange={(event) => setDecisionModel(event.target.value)}
+                        placeholder="typesafe/jev-1.13"
+                        autoComplete="off"
+                      />
+                    </Field>
+                  </div>
+                ) : null}
+              </>
+            ) : null}
           </div>
         </div>
 

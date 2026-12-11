@@ -247,6 +247,15 @@ a role for exiling and returning your own permanents. Do not add a role for the 
 Other role.
 "#;
 
+/// The `card_assignments` guidance appended to `ANALYSIS_SYSTEM` when the main
+/// model is configured to assign AI tags directly during deck analysis.
+pub const ANALYSIS_MAIN_MODEL_TAGGING: &str = r#"
+In card_assignments, assign every non-commander card in deck.cards to one of the categories you
+defined in card_categories (using the exact category name) or "Other" if none fits. Return one
+entry per distinct non-commander card with its exact card name and category. Do not include the
+commander.
+"#;
+
 /// `Prompt.user/1` up to the payload JSON (followed by the JSON and `\n`).
 pub const ANALYSIS_USER_HEAD: &str = r"Analyze this deck's goals, themes, game plan, how it closes out games, and how it plays from
 behind. Identify its objective, the resources its engine produces, and how well each structural role is covered,

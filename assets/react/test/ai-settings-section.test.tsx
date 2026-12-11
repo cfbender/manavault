@@ -33,6 +33,8 @@ test("loads and saves custom deck analysis instructions", async () => {
     provider: "openrouter",
     model: "anthropic/claude-sonnet-4",
     deckAnalysisInstructions: existingInstructions,
+    aiTagsEnabled: true,
+    useMainModelForTags: false,
     decisionModel: "typesafe/jev-1.13",
     reasoningEffort: null,
     hasApiKey: true,
@@ -55,6 +57,8 @@ test("loads and saves custom deck analysis instructions", async () => {
             provider: "openrouter",
             model: "anthropic/claude-sonnet-4",
             deckAnalysisInstructions: updatedInstructions,
+            aiTagsEnabled: true,
+            useMainModelForTags: false,
             decisionModel: "custom/decider",
             reasoningEffort: null,
           },
@@ -93,6 +97,8 @@ test("preserves dirty form values when settings refetch", async () => {
     provider: "openrouter",
     model: "anthropic/claude-sonnet-4",
     deckAnalysisInstructions: "Initial instructions",
+    aiTagsEnabled: true,
+    useMainModelForTags: false,
     decisionModel: "typesafe/jev-1.13",
     reasoningEffort: null,
     hasApiKey: true,
@@ -140,6 +146,8 @@ test("queues a refresh for every deck analysis", async () => {
     provider: "openrouter",
     model: "anthropic/claude-sonnet-4",
     deckAnalysisInstructions: "",
+    aiTagsEnabled: true,
+    useMainModelForTags: false,
     decisionModel: "typesafe/jev-1.13",
     reasoningEffort: null,
     hasApiKey: true,
@@ -178,6 +186,8 @@ test("offers the reasoning efforts the model supports and drops ones the next mo
     provider: "openrouter",
     model: "openai/gpt-6.1-sol",
     deckAnalysisInstructions: "",
+    aiTagsEnabled: true,
+    useMainModelForTags: false,
     decisionModel: "typesafe/jev-1.13",
     reasoningEffort: "xhigh",
     hasApiKey: true,
@@ -190,6 +200,8 @@ test("offers the reasoning efforts the model supports and drops ones the next mo
           provider: "openrouter",
           model,
           deckAnalysisInstructions: "",
+          aiTagsEnabled: true,
+          useMainModelForTags: false,
           decisionModel: "typesafe/jev-1.13",
           reasoningEffort,
         },
@@ -244,6 +256,91 @@ test("offers the reasoning efforts the model supports and drops ones the next mo
   await user.clear(model)
   await user.type(model, "google/gemini-4-argon")
   await waitFor(() => expect(effort.textContent).toBe("Model default (Medium)"))
+  await user.click(screen.getByRole("button", { name: "Validate and save" }))
+  await waitFor(() =>
+    expect(screen.getAllByText("AI settings validated and saved.").length).toBeGreaterThan(1),
+  )
+})
+
+test("toggles AI card tagging and main-model tagging", async () => {
+  const settings = {
+    provider: "openrouter",
+    model: "anthropic/claude-sonnet-4",
+    deckAnalysisInstructions: "",
+    aiTagsEnabled: true,
+    useMainModelForTags: false,
+    decisionModel: "typesafe/jev-1.13",
+    reasoningEffort: null,
+    hasApiKey: true,
+  }
+  const link = new MockLink([
+    { request: { query: AISettingsDocument }, result: { data: { aiSettings: settings } } },
+    {
+      request: {
+        query: UpdateAISettingsDocument,
+        variables: {
+          input: {
+            provider: "openrouter",
+            model: "anthropic/claude-sonnet-4",
+            deckAnalysisInstructions: "",
+            aiTagsEnabled: true,
+            useMainModelForTags: true,
+            decisionModel: "typesafe/jev-1.13",
+            reasoningEffort: null,
+          },
+        },
+      },
+      result: {
+        data: {
+          updateAiSettings: { aiSettings: { ...settings, useMainModelForTags: true } },
+        },
+      },
+    },
+    {
+      request: {
+        query: UpdateAISettingsDocument,
+        variables: {
+          input: {
+            provider: "openrouter",
+            model: "anthropic/claude-sonnet-4",
+            deckAnalysisInstructions: "",
+            aiTagsEnabled: false,
+            useMainModelForTags: true,
+            decisionModel: "typesafe/jev-1.13",
+            reasoningEffort: null,
+          },
+        },
+      },
+      result: {
+        data: {
+          updateAiSettings: {
+            aiSettings: { ...settings, aiTagsEnabled: false, useMainModelForTags: true },
+          },
+        },
+      },
+    },
+  ])
+  const client = new ApolloClient({ cache: new InMemoryCache(), link })
+  const user = userEvent.setup()
+
+  render(
+    <ApolloProvider client={client}>
+      <ToastProvider>
+        <AISettingsSection />
+      </ToastProvider>
+    </ApolloProvider>,
+  )
+
+  expect(await screen.findByRole("textbox", { name: /Decision model ID/ })).toBeTruthy()
+  const useMainModel = screen.getByRole("switch", { name: /Use the main model for card tagging/ })
+  await user.click(useMainModel)
+  expect(screen.queryByRole("textbox", { name: /Decision model ID/ })).toBeNull()
+  await user.click(screen.getByRole("button", { name: "Validate and save" }))
+  expect(await screen.findByText("AI settings validated and saved.")).toBeTruthy()
+
+  const enableTags = screen.getByRole("switch", { name: /Enable AI card tagging/ })
+  await user.click(enableTags)
+  expect(screen.queryByRole("switch", { name: /Use the main model for card tagging/ })).toBeNull()
   await user.click(screen.getByRole("button", { name: "Validate and save" }))
   await waitFor(() =>
     expect(screen.getAllByText("AI settings validated and saved.").length).toBeGreaterThan(1),

@@ -1,6 +1,6 @@
 {
   "db_name": "SQLite",
-  "query": "SELECT provider, api_key, model, deck_analysis_instructions, decision_model,\n           reasoning_effort\n         FROM ai_settings WHERE id = ?1",
+  "query": "SELECT provider, api_key, model, deck_analysis_instructions,\n           ai_tags_enabled AS \"ai_tags_enabled!: bool\",\n           use_main_model_for_tags AS \"use_main_model_for_tags!: bool\",\n           decision_model, reasoning_effort\n         FROM ai_settings WHERE id = ?1",
   "describe": {
     "columns": [
       {
@@ -48,8 +48,30 @@
         }
       },
       {
-        "name": "decision_model",
+        "name": "ai_tags_enabled!: bool",
         "ordinal": 4,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "ai_settings",
+            "name": "ai_tags_enabled"
+          }
+        }
+      },
+      {
+        "name": "use_main_model_for_tags!: bool",
+        "ordinal": 5,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "ai_settings",
+            "name": "use_main_model_for_tags"
+          }
+        }
+      },
+      {
+        "name": "decision_model",
+        "ordinal": 6,
         "type_info": "Text",
         "origin": {
           "Table": {
@@ -60,7 +82,7 @@
       },
       {
         "name": "reasoning_effort",
-        "ordinal": 5,
+        "ordinal": 7,
         "type_info": "Text",
         "origin": {
           "Table": {
@@ -78,9 +100,11 @@
       true,
       true,
       true,
+      false,
+      false,
       true,
       true
     ]
   },
-  "hash": "0285e0819fe27638b939aa544b95b7162d2c7fb6000bb5c52b2ca62189223975"
+  "hash": "965940d676135285bc2542beb9496f8d06aa81abf1de6788e28136b0dfa7af3e"
 }

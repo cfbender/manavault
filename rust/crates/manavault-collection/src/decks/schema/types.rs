@@ -113,10 +113,15 @@ impl Deck {
         self.row.ai_analysis_model.as_deref()
     }
 
-    /// Whether the deck's AI analysis defined card categories, so its cards
-    /// can be grouped by AI tag.
-    async fn has_ai_card_categories(&self) -> bool {
-        self.row.has_ai_card_categories
+    /// Whether the deck's AI analysis defined card categories and AI tags are
+    /// enabled, so its cards can be grouped by AI tag.
+    async fn has_ai_card_categories(&self, ctx: &Context<'_>) -> bool {
+        if !self.row.has_ai_card_categories {
+            return false;
+        }
+        manavault_core::settings::ai::settings(state(ctx))
+            .await
+            .map_or(true, |settings| settings.ai_tags_enabled)
     }
 
     async fn commander_bracket(&self) -> Option<i64> {

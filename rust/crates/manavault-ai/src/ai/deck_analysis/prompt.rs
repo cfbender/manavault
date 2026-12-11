@@ -3,7 +3,7 @@
 
 use serde_json::{Value, json};
 
-use crate::ai::prompt_text::{ANALYSIS_SYSTEM, ANALYSIS_USER_HEAD};
+use crate::ai::prompt_text::{ANALYSIS_MAIN_MODEL_TAGGING, ANALYSIS_SYSTEM, ANALYSIS_USER_HEAD};
 
 /// Trimmed custom instructions, when any are set.
 pub(crate) fn custom_instructions(instructions: Option<&str>) -> Option<&str> {
@@ -16,10 +16,21 @@ pub(crate) fn custom_instructions(instructions: Option<&str>) -> Option<&str> {
 /// instructions when set.
 #[must_use]
 pub fn system(custom: Option<&str>) -> String {
+    system_with_options(custom, false)
+}
+
+/// Like [`system`], optionally instructing the model to assign every card to a
+/// category in `card_assignments`.
+#[must_use]
+pub fn system_with_options(custom: Option<&str>, include_card_assignments: bool) -> String {
+    let mut prompt = ANALYSIS_SYSTEM.to_owned();
+    if include_card_assignments {
+        prompt.push_str(ANALYSIS_MAIN_MODEL_TAGGING);
+    }
     match custom_instructions(custom) {
-        None => ANALYSIS_SYSTEM.to_owned(),
+        None => prompt,
         Some(instructions) => format!(
-            "{ANALYSIS_SYSTEM}\nFollow these user-defined deck analysis instructions wherever they do not conflict with\nthe requirements above:\n\n<custom_analysis_instructions>\n{instructions}\n</custom_analysis_instructions>\n"
+            "{prompt}\nFollow these user-defined deck analysis instructions wherever they do not conflict with\nthe requirements above:\n\n<custom_analysis_instructions>\n{instructions}\n</custom_analysis_instructions>\n"
         ),
     }
 }
@@ -34,6 +45,13 @@ pub fn user(payload: &Value) -> String {
 /// `custom_sections` must be empty.
 #[must_use]
 pub fn schema(custom: Option<&str>) -> Value {
+    schema_with_options(custom, false)
+}
+
+/// Like [`schema`], optionally requiring `card_assignments` when the main
+/// model tags cards directly.
+#[must_use]
+pub fn schema_with_options(custom: Option<&str>, include_card_assignments: bool) -> Value {
     let string = json!({"type": "string"});
     let strings = json!({"type": "array", "items": string});
     let nullable_bracket = json!({"type": ["integer", "null"], "minimum": 1, "maximum": 5});
@@ -52,7 +70,7 @@ pub fn schema(custom: Option<&str>) -> Value {
     let ratings: Vec<String> = (1..=5)
         .flat_map(|bracket| ["-", "", "+"].map(|suffix| format!("{bracket}{suffix}")))
         .collect();
-    json!({
+    let mut schema = json!({
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -92,7 +110,27 @@ pub fn schema(custom: Option<&str>) -> Value {
             "official_bracket", "play_bracket", "bracket_rating", "bracket_rationale", "power_up",
             "power_down", "consistency", "mulligan_guide", "custom_sections", "card_categories"
         ]
-    })
+    });
+    if include_card_assignments {
+        if let Some(properties) = schema.get_mut("properties").and_then(Value::as_object_mut) {
+            properties.insert(
+                "card_assignments".into(),
+                json!({
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {"card": string, "category": string},
+                        "required": ["card", "category"]
+                    }
+                }),
+            );
+        }
+        if let Some(required) = schema.get_mut("required").and_then(Value::as_array_mut) {
+            required.push(json!("card_assignments"));
+        }
+    }
+    schema
 }
 
 #[cfg(test)]

@@ -2563,8 +2563,8 @@ async fn app_with_decisions(server: &MockServer) -> TestApp {
     .await
 }
 
-/// Answers each Decisions request with the category `choose` picks for the
-/// card name in its state.
+/// Answers each batched Decisions request with the category `choose` picks for
+/// every card in `state.cards`.
 async fn stub_decisions(
     server: &MockServer,
     choose: impl Fn(&str) -> &'static str + Send + Sync + 'static,
@@ -2573,10 +2573,19 @@ async fn stub_decisions(
         .and(path("/api/alpha/decisions"))
         .respond_with(move |request: &Request| {
             let body: Value = serde_json::from_slice(&request.body).unwrap_or(Value::Null);
-            let card = body["state"]["card"]["name"].as_str().unwrap_or_default();
+            let mut answers = serde_json::Map::new();
+            if let Some(cards) = body["state"]["cards"].as_object() {
+                for (key, card) in cards {
+                    let name = card["name"].as_str().unwrap_or_default();
+                    answers.insert(
+                        key.clone(),
+                        json!({"type": "choice", "choice": choose(name), "confidence": 0.8}),
+                    );
+                }
+            }
             ResponseTemplate::new(200).set_body_json(json!({
                 "model": "typesafe/jev-1.13-20260917",
-                "answers": {"role": {"type": "choice", "choice": choose(card), "confidence": 0.8}},
+                "answers": Value::Object(answers),
                 "usage": {"input_tokens": 300, "output_tokens": 0, "cost": 0.000_012_6}
             }))
         })
@@ -2584,17 +2593,35 @@ async fn stub_decisions(
         .await;
 }
 
-/// The card names sent to the Decisions endpoint, in request order.
-async fn decision_cards(server: &MockServer) -> Vec<String> {
+/// Every Decisions request received by `server`, decoded.
+async fn decision_requests(server: &MockServer) -> Vec<Value> {
     server
         .received_requests()
         .await
         .unwrap_or_default()
         .into_iter()
         .filter(|request| request.url.path() == "/api/alpha/decisions")
-        .map(|request| {
-            let body: Value = serde_json::from_slice(&request.body).unwrap();
-            body["state"]["card"]["name"].as_str().unwrap().to_owned()
+        .map(|request| serde_json::from_slice(&request.body).unwrap())
+        .collect()
+}
+
+/// The card names sent to the Decisions endpoint across all batches, in
+/// request order.
+async fn decision_cards(server: &MockServer) -> Vec<String> {
+    decision_requests(server)
+        .await
+        .into_iter()
+        .flat_map(|body| {
+            let count = body["questions"]
+                .as_object()
+                .map_or(0, serde_json::Map::len);
+            (0..count)
+                .filter_map(|index| {
+                    body["state"]["cards"][format!("c{index}")]["name"]
+                        .as_str()
+                        .map(str::to_owned)
+                })
+                .collect::<Vec<_>>()
         })
         .collect()
 }
@@ -2639,6 +2666,8 @@ async fn analysis_categories_are_assigned_by_jev_once_per_card() {
 
     let deck = decks::get(app.db(), deck_id).await.unwrap().unwrap();
     analyze_deck::run(&app.state, &deck).await.unwrap();
+    // All 3 non-commander cards are batched into a single Decisions request.
+    assert_eq!(decision_requests(&server).await.len(), 1);
     assert_eq!(
         sorted(decision_cards(&server).await),
         ["Cultivate", "Grim Affliction", "Odd Card"]
@@ -2659,7 +2688,7 @@ async fn analysis_categories_are_assigned_by_jev_once_per_card() {
     assert_eq!(body["model"], "typesafe/jev-1.13");
     assert_eq!(body["state"]["commanders"][0]["name"], "Test Commander");
     assert_eq!(
-        body["questions"]["role"]["criteria"],
+        body["questions"]["c0"]["criteria"],
         json!({
             "Ramp": "Adds mana or lands.",
             "Removal": "Answers a single threat.",
@@ -2684,7 +2713,8 @@ async fn analysis_categories_are_assigned_by_jev_once_per_card() {
             ("oracle-grim-affliction".to_owned(), "Removal".to_owned()),
         ]
     );
-    // Only the card Jev failed on is asked again.
+    // Only the card Jev failed on is asked again (1 more request, 1 card).
+    assert_eq!(decision_requests(&server).await.len(), 2);
     assert_eq!(decision_cards(&server).await.len(), 4);
 
     // A new card is the only one sent; without settings nothing is sent.
@@ -2725,7 +2755,8 @@ async fn analysis_categories_are_assigned_by_jev_once_per_card() {
             .unwrap();
     assert_eq!(stored, 1);
 
-    // A different decision model is used for, and reassigns, every card.
+    // A different decision model is used for, and reassigns, every card in one batch.
+    let before_custom = decision_requests(&server).await.len();
     sqlx::query("UPDATE ai_settings SET decision_model = 'custom/decider' WHERE id = 1")
         .execute(app.db())
         .await
@@ -2734,12 +2765,234 @@ async fn analysis_categories_are_assigned_by_jev_once_per_card() {
     card_categories::assign(&app.state, Some(&settings), deck_id)
         .await
         .unwrap();
-    let requests = server.received_requests().await.unwrap();
-    let models: Vec<Value> = requests
-        .iter()
-        .filter(|request| request.url.path() == "/api/alpha/decisions")
-        .skip(10)
-        .map(|request| serde_json::from_slice::<Value>(&request.body).unwrap()["model"].clone())
-        .collect();
-    assert_eq!(models, vec![json!("custom/decider"); 4]);
+    let custom_requests = decision_requests(&server).await;
+    assert_eq!(custom_requests.len(), before_custom + 1);
+    assert_eq!(custom_requests[before_custom]["model"], "custom/decider");
+    assert_eq!(
+        custom_requests[before_custom]["questions"]
+            .as_object()
+            .unwrap()
+            .len(),
+        4
+    );
+}
+
+#[tokio::test]
+async fn decision_batches_split_large_decks_and_abort_on_rate_or_credit_limits() {
+    let server = MockServer::start().await;
+    let app = app_with_decisions(&server).await;
+    insert_settings(&app, "anthropic/claude-sonnet-4", None).await;
+    let commander_legal = json!({"commander": "legal"});
+    let mut cards = vec![fixtures::legal_commander_card()];
+    for i in 0..45 {
+        cards.push(legality_card(
+            &format!("Batch Card {i:02}"),
+            &["G"],
+            &commander_legal,
+        ));
+    }
+    app.import_cards(&cards).await;
+    let deck_id = insert_deck(app.db(), "Large", "commander").await;
+    add_deck_card(app.db(), deck_id, "oracle-test-commander", 1, "commander").await;
+    for i in 0..45 {
+        add_deck_card(
+            app.db(),
+            deck_id,
+            &format!("oracle-batch-card-{i:02}"),
+            1,
+            "mainboard",
+        )
+        .await;
+    }
+    sqlx::query("UPDATE decks SET ai_card_categories = ?1 WHERE id = ?2")
+        .bind(json!([{"name": "Ramp", "description": "Adds mana."}]).to_string())
+        .bind(deck_id)
+        .execute(app.db())
+        .await
+        .unwrap();
+
+    // 45 cards split into ceil(45 / BATCH_SIZE) = 3 requests.
+    stub_decisions(&server, |_| "Ramp").await;
+    let settings = super::Configured::load(&app.state).await.unwrap();
+    let assigned = card_categories::assign(&app.state, Some(&settings), deck_id)
+        .await
+        .unwrap();
+    assert_eq!(assigned.cards.len(), 45);
+    assert_eq!(decision_requests(&server).await.len(), 3);
+
+    // On 402/429, remaining queued batches abort instead of hammering OpenRouter.
+    let abort_server = MockServer::start().await;
+    let abort_app = app_with_decisions(&abort_server).await;
+    insert_settings(&abort_app, "anthropic/claude-sonnet-4", None).await;
+    let mut many = vec![fixtures::legal_commander_card()];
+    for i in 0..120 {
+        many.push(legality_card(
+            &format!("Quota Card {i:03}"),
+            &["G"],
+            &commander_legal,
+        ));
+    }
+    abort_app.import_cards(&many).await;
+    let abort_deck = insert_deck(abort_app.db(), "Quota", "commander").await;
+    add_deck_card(
+        abort_app.db(),
+        abort_deck,
+        "oracle-test-commander",
+        1,
+        "commander",
+    )
+    .await;
+    for i in 0..120 {
+        add_deck_card(
+            abort_app.db(),
+            abort_deck,
+            &format!("oracle-quota-card-{i:03}"),
+            1,
+            "mainboard",
+        )
+        .await;
+    }
+    sqlx::query("UPDATE decks SET ai_card_categories = ?1 WHERE id = ?2")
+        .bind(json!([{"name": "Ramp", "description": "Adds mana."}]).to_string())
+        .bind(abort_deck)
+        .execute(abort_app.db())
+        .await
+        .unwrap();
+    Mock::given(method("POST"))
+        .and(path("/api/alpha/decisions"))
+        .respond_with(
+            ResponseTemplate::new(429)
+                .set_body_json(json!({"error": {"message": "Rate limit exceeded"}})),
+        )
+        .mount(&abort_server)
+        .await;
+    let abort_settings = super::Configured::load(&abort_app.state).await.unwrap();
+    let result = card_categories::assign(&abort_app.state, Some(&abort_settings), abort_deck)
+        .await
+        .unwrap();
+    assert_eq!(result.cards.len(), 0);
+    // 120 cards = 6 batches; aborting on 429 caps sent requests at concurrency (<= 4).
+    assert!(decision_requests(&abort_server).await.len() <= 4);
+}
+
+#[tokio::test]
+async fn disabling_ai_tags_skips_tagging_and_hides_categories() {
+    let server = MockServer::start().await;
+    let app = app_with_decisions(&server).await;
+    insert_settings(&app, "anthropic/claude-sonnet-4", None).await;
+    sqlx::query("UPDATE ai_settings SET ai_tags_enabled = 0 WHERE id = 1")
+        .execute(app.db())
+        .await
+        .unwrap();
+    let commander_legal = json!({"commander": "legal"});
+    app.import_cards(&[
+        fixtures::legal_commander_card(),
+        legality_card("Cultivate", &["G"], &commander_legal),
+    ])
+    .await;
+    let deck_id = insert_deck(app.db(), "No Tags", "commander").await;
+    add_deck_card(app.db(), deck_id, "oracle-test-commander", 1, "commander").await;
+    add_deck_card(app.db(), deck_id, "oracle-cultivate", 1, "mainboard").await;
+    let mut analysis = analysis_json("2", &json!([]));
+    analysis["card_categories"] = json!([
+        {"name": "Ramp", "description": "Adds mana or lands."}
+    ]);
+    stub_completions(&server, move |_, _| content_response(&analysis)).await;
+    stub_decisions(&server, |_| "Ramp").await;
+
+    let deck = decks::get(app.db(), deck_id).await.unwrap().unwrap();
+    analyze_deck::run(&app.state, &deck).await.unwrap();
+    assert_eq!(decision_requests(&server).await.len(), 0);
+
+    let settings = super::Configured::load(&app.state).await.unwrap();
+    let assigned = card_categories::assign(&app.state, Some(&settings), deck_id)
+        .await
+        .unwrap();
+    assert_eq!(assigned, card_categories::Assignments::default());
+    assert_eq!(decision_requests(&server).await.len(), 0);
+}
+
+#[tokio::test]
+async fn main_model_tags_during_analysis_and_tags_new_cards_without_decisions_api() {
+    let server = MockServer::start().await;
+    let app = app_with_decisions(&server).await;
+    insert_settings(&app, "anthropic/claude-sonnet-4", None).await;
+    sqlx::query("UPDATE ai_settings SET use_main_model_for_tags = 1 WHERE id = 1")
+        .execute(app.db())
+        .await
+        .unwrap();
+    let commander_legal = json!({"commander": "legal"});
+    app.import_cards(&[
+        fixtures::legal_commander_card(),
+        legality_card("Grim Affliction", &["B"], &commander_legal),
+        legality_card("Cultivate", &["G"], &commander_legal),
+    ])
+    .await;
+    let deck_id = insert_deck(app.db(), "Main Model Tags", "commander").await;
+    add_deck_card(app.db(), deck_id, "oracle-test-commander", 1, "commander").await;
+    add_deck_card(app.db(), deck_id, "oracle-grim-affliction", 1, "mainboard").await;
+    add_deck_card(app.db(), deck_id, "oracle-cultivate", 1, "mainboard").await;
+
+    let mut analysis = analysis_json("2", &json!([]));
+    analysis["card_categories"] = json!([
+        {"name": "Removal", "description": "Answers a single threat."},
+        {"name": "Ramp", "description": "Adds mana or lands."}
+    ]);
+    analysis["card_assignments"] = json!([
+        {"card": "Grim Affliction", "category": "Removal"},
+        {"card": "Cultivate", "category": "ramp"}
+    ]);
+    let followup = json!({
+        "card_assignments": [
+            {"card": "Sol Ring", "category": "Ramp"}
+        ]
+    });
+    stub_completions(&server, move |attempt, _| {
+        if attempt == 1 {
+            content_response(&analysis)
+        } else {
+            content_response(&followup)
+        }
+    })
+    .await;
+
+    let deck = decks::get(app.db(), deck_id).await.unwrap().unwrap();
+    analyze_deck::run(&app.state, &deck).await.unwrap();
+    // Analysis tagged every card in the same completion: 1 chat request, 0 Decisions requests.
+    let completions = completion_requests(&server).await;
+    assert_eq!(completions.len(), 1);
+    assert!(message_content(&completions[0], 0).contains("card_assignments"));
+    assert_eq!(decision_requests(&server).await.len(), 0);
+
+    let settings = super::Configured::load(&app.state).await.unwrap();
+    let assigned = card_categories::assign(&app.state, Some(&settings), deck_id)
+        .await
+        .unwrap();
+    assert_eq!(
+        assigned.cards,
+        [
+            ("oracle-cultivate".to_owned(), "Ramp".to_owned()),
+            ("oracle-grim-affliction".to_owned(), "Removal".to_owned()),
+        ]
+    );
+    // Everything is cached, so no second completion was needed.
+    assert_eq!(completion_requests(&server).await.len(), 1);
+
+    // Adding a new card sends only that card to the main model (still 0 Decisions calls).
+    app.import_cards(&[legality_card("Sol Ring", &[], &commander_legal)])
+        .await;
+    add_deck_card(app.db(), deck_id, "oracle-sol-ring", 1, "mainboard").await;
+    let updated = card_categories::assign(&app.state, Some(&settings), deck_id)
+        .await
+        .unwrap();
+    assert_eq!(completion_requests(&server).await.len(), 2);
+    assert_eq!(decision_requests(&server).await.len(), 0);
+    assert_eq!(
+        updated.cards,
+        [
+            ("oracle-cultivate".to_owned(), "Ramp".to_owned()),
+            ("oracle-grim-affliction".to_owned(), "Removal".to_owned()),
+            ("oracle-sol-ring".to_owned(), "Ramp".to_owned()),
+        ]
+    );
 }

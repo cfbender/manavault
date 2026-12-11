@@ -31,6 +31,11 @@ pub struct AiSettings {
     pub api_key: Option<String>,
     pub model: Option<String>,
     pub deck_analysis_instructions: Option<String>,
+    /// Whether AI card tagging runs for saved decks.
+    pub ai_tags_enabled: bool,
+    /// When true, the main analysis model assigns AI tags instead of a
+    /// separate `OpenRouter` decision model.
+    pub use_main_model_for_tags: bool,
     /// The saved decision model; `None` uses [`DEFAULT_DECISION_MODEL`].
     pub decision_model: Option<String>,
     /// One of [`REASONING_EFFORTS`]; `None` leaves the model's default.
@@ -68,9 +73,11 @@ pub async fn settings(state: &AppState) -> Result<AiSettings, sqlx::Error> {
     .execute(&state.db)
     .await?;
     let row = sqlx::query!(
-        "SELECT provider, api_key, model, deck_analysis_instructions, decision_model,
-           reasoning_effort
-         FROM ai_settings WHERE id = ?1",
+        r#"SELECT provider, api_key, model, deck_analysis_instructions,
+           ai_tags_enabled AS "ai_tags_enabled!: bool",
+           use_main_model_for_tags AS "use_main_model_for_tags!: bool",
+           decision_model, reasoning_effort
+         FROM ai_settings WHERE id = ?1"#,
         SINGLETON_ID
     )
     .fetch_one(&state.db)
@@ -80,6 +87,8 @@ pub async fn settings(state: &AppState) -> Result<AiSettings, sqlx::Error> {
         api_key: row.api_key.and_then(|stored| state.decrypt_secret(&stored)),
         model: row.model,
         deck_analysis_instructions: row.deck_analysis_instructions,
+        ai_tags_enabled: row.ai_tags_enabled,
+        use_main_model_for_tags: row.use_main_model_for_tags,
         decision_model: row.decision_model,
         reasoning_effort: row.reasoning_effort,
     })
@@ -93,6 +102,10 @@ pub struct AiSettingsInput {
     pub api_key: Option<String>,
     pub model: String,
     pub deck_analysis_instructions: MaybeUndefined<String>,
+    /// Omit to keep the saved setting.
+    pub ai_tags_enabled: MaybeUndefined<bool>,
+    /// Omit to keep the saved setting.
+    pub use_main_model_for_tags: MaybeUndefined<bool>,
     /// Omit to keep the saved model; null or blank uses the default.
     pub decision_model: MaybeUndefined<String>,
     /// Omit to keep the saved effort; null or blank uses the model's default.
@@ -129,6 +142,14 @@ pub async fn update(state: &AppState, input: AiSettingsInput) -> Result<AiSettin
             MaybeUndefined::Undefined => current.deck_analysis_instructions.clone(),
             MaybeUndefined::Null => None,
             MaybeUndefined::Value(text) => normalize(&text),
+        },
+        ai_tags_enabled: match input.ai_tags_enabled {
+            MaybeUndefined::Undefined | MaybeUndefined::Null => current.ai_tags_enabled,
+            MaybeUndefined::Value(enabled) => enabled,
+        },
+        use_main_model_for_tags: match input.use_main_model_for_tags {
+            MaybeUndefined::Undefined | MaybeUndefined::Null => current.use_main_model_for_tags,
+            MaybeUndefined::Value(enabled) => enabled,
         },
         decision_model: match input.decision_model {
             MaybeUndefined::Undefined => current.decision_model.clone(),
@@ -187,9 +208,17 @@ pub async fn update(state: &AppState, input: AiSettingsInput) -> Result<AiSettin
     errors.into_result().map_err(UpdateError::Invalid)?;
 
     let mut validated = openrouter::validate_settings(state, &candidate).await;
-    // Decision models are not in OpenRouter's model list, so a changed one
-    // is checked with a one-question Decisions request instead.
-    if validated.is_ok() && candidate.decision_model() != current.decision_model() {
+    // Validate the decision model against OpenRouter's decision-model catalog
+    // (no live request, no credits used) when AI tags will use it and it
+    // changed or is newly active.
+    let uses_decision_model = candidate.ai_tags_enabled && !candidate.use_main_model_for_tags;
+    let previously_used_decision_model =
+        current.ai_tags_enabled && !current.use_main_model_for_tags;
+    if validated.is_ok()
+        && uses_decision_model
+        && (candidate.decision_model() != current.decision_model()
+            || !previously_used_decision_model)
+    {
         validated = openrouter::validate_decision_model(state, &candidate).await;
     }
     if let Err((field, message)) = validated {
@@ -205,12 +234,15 @@ pub async fn update(state: &AppState, input: AiSettingsInput) -> Result<AiSettin
     let now = Timestamp::now();
     sqlx::query!(
         "UPDATE ai_settings SET provider = ?1, api_key = ?2, model = ?3,
-           deck_analysis_instructions = ?4, decision_model = ?5, reasoning_effort = ?6,
-           updated_at = ?7 WHERE id = ?8",
+           deck_analysis_instructions = ?4, ai_tags_enabled = ?5,
+           use_main_model_for_tags = ?6, decision_model = ?7, reasoning_effort = ?8,
+           updated_at = ?9 WHERE id = ?10",
         candidate.provider,
         stored_key,
         candidate.model,
         candidate.deck_analysis_instructions,
+        candidate.ai_tags_enabled,
+        candidate.use_main_model_for_tags,
         candidate.decision_model,
         candidate.reasoning_effort,
         now,
@@ -300,48 +332,32 @@ pub mod openrouter {
         }
     }
 
-    /// Sends the decision model one small Decisions request; an error names
-    /// the `decision_model` field.
+    /// Checks that the decision model appears in `OpenRouter`'s decision-model
+    /// catalog (`GET /models?output_modalities=decisions`) without spending
+    /// credits or free-tier requests; an error names the `decision_model` field.
     pub async fn validate_decision_model(
         state: &AppState,
         settings: &AiSettings,
     ) -> Result<(), (&'static str, String)> {
+        let api_key = settings.api_key.as_deref().unwrap_or_default();
         let model = settings.decision_model();
-        let probe = serde_json::json!({
-            "model": model,
-            "state": "Hello there!",
-            "questions": {"greeting": {
-                "type": "choice",
-                "instructions": "Is this text a greeting?",
-                "criteria": {"yes": null, "no": null}
-            }}
-        });
-        let response = state
-            .http
-            .post(&state.config.platform_urls.openrouter_decisions)
-            .bearer_auth(settings.api_key.as_deref().unwrap_or_default())
-            .header("accept", "application/json")
-            .header("http-referer", "https://github.com/cfbender/manavault")
-            .header("x-openrouter-title", "ManaVault")
-            .timeout(std::time::Duration::from_secs(30))
-            .json(&probe)
-            .send()
-            .await
-            .map_err(|error| ("base", request_error(&error)))?;
-        let status = response.status();
-        let body = response.text().await.unwrap_or_default();
-        let answered = serde_json::from_str::<Value>(&body)
-            .is_ok_and(|value| value.get("answers").is_some_and(Value::is_object));
-        if status.is_success() && answered {
-            return Ok(());
-        }
-        Err((
+        let entry = find_model_at(
+            state,
+            "/models?output_modalities=decisions",
+            api_key,
+            model,
             "decision_model",
-            format!(
-                "\"{model}\" could not be used. {}",
-                response_error(status.as_u16(), &body, "The Decisions request failed.")
-            ),
-        ))
+            "OpenRouter could not validate the decision model.",
+        )
+        .await?;
+        if entry.is_some() {
+            Ok(())
+        } else {
+            Err((
+                "decision_model",
+                format!("OpenRouter decision model \"{model}\" was not found."),
+            ))
+        }
     }
 
     /// Checks the key, then that the model exists. Errors name the field.
@@ -400,7 +416,26 @@ pub mod openrouter {
         api_key: &str,
         model: &str,
     ) -> Result<Option<Value>, (&'static str, String)> {
-        let response = request(state, "/models", api_key)
+        find_model_at(
+            state,
+            "/models",
+            api_key,
+            model,
+            "model",
+            "OpenRouter could not validate the model.",
+        )
+        .await
+    }
+
+    async fn find_model_at(
+        state: &AppState,
+        path: &str,
+        api_key: &str,
+        model: &str,
+        error_field: &'static str,
+        fallback: &str,
+    ) -> Result<Option<Value>, (&'static str, String)> {
+        let response = request(state, path, api_key)
             .send()
             .await
             .map_err(|error| ("base", request_error(&error)))?;
@@ -415,12 +450,8 @@ pub mod openrouter {
             })
             .ok_or_else(|| {
                 (
-                    "model",
-                    response_error(
-                        status.as_u16(),
-                        &body,
-                        "OpenRouter could not validate the model.",
-                    ),
+                    error_field,
+                    response_error(status.as_u16(), &body, fallback),
                 )
             })?;
         Ok(models
@@ -460,6 +491,11 @@ pub struct AiSettingsObject {
     pub provider: String,
     pub model: Option<String>,
     pub deck_analysis_instructions: Option<String>,
+    /// Whether AI card tagging runs for saved decks.
+    pub ai_tags_enabled: bool,
+    /// When true, the main analysis model assigns AI tags instead of a
+    /// separate decision model.
+    pub use_main_model_for_tags: bool,
     /// The decision model in use, the default when none is saved.
     pub decision_model: String,
     /// The reasoning effort; null leaves the model's default.
@@ -473,6 +509,8 @@ impl From<&AiSettings> for AiSettingsObject {
             provider: settings.provider.clone(),
             model: settings.model.clone(),
             deck_analysis_instructions: settings.deck_analysis_instructions.clone(),
+            ai_tags_enabled: settings.ai_tags_enabled,
+            use_main_model_for_tags: settings.use_main_model_for_tags,
             decision_model: settings.decision_model().to_owned(),
             reasoning_effort: settings.reasoning_effort.clone(),
             has_api_key: settings.has_api_key(),
@@ -558,7 +596,7 @@ mod tests {
     use crate::test_app::TestApp;
     use crate::testing::TestState;
     use serde_json::json;
-    use wiremock::matchers::{header, method, path};
+    use wiremock::matchers::{header, method, path, query_param, query_param_is_missing};
     use wiremock::{Mock, MockServer, ResponseTemplate};
 
     async fn openrouter(models: &[&str]) -> MockServer {
@@ -577,10 +615,21 @@ mod tests {
             .await;
         Mock::given(method("GET"))
             .and(path("/api/v1/models"))
+            .and(query_param_is_missing("output_modalities"))
             .respond_with(ResponseTemplate::new(200).set_body_json(json!({"data": data})))
             .mount(&server)
             .await;
         server
+    }
+
+    async fn mount_decision_models(server: &MockServer, models: &[&str]) {
+        let data: Vec<Value> = models.iter().map(|id| json!({"id": id})).collect();
+        Mock::given(method("GET"))
+            .and(path("/api/v1/models"))
+            .and(query_param("output_modalities", "decisions"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(json!({"data": data})))
+            .mount(server)
+            .await;
     }
 
     async fn app_with(server: &MockServer) -> TestState {
@@ -603,6 +652,8 @@ mod tests {
             api_key: api_key.map(str::to_owned),
             model: model.into(),
             deck_analysis_instructions: instructions,
+            ai_tags_enabled: MaybeUndefined::Undefined,
+            use_main_model_for_tags: MaybeUndefined::Undefined,
             decision_model: MaybeUndefined::Undefined,
             reasoning_effort: MaybeUndefined::Undefined,
         }
@@ -758,30 +809,28 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn decision_model_defaults_and_is_checked_with_a_decisions_request_when_changed() {
+    async fn decision_model_is_checked_against_the_catalog_only_when_active() {
         let server = openrouter(&["anthropic/claude-sonnet-4"]).await;
-        Mock::given(method("POST"))
-            .and(path("/api/alpha/decisions"))
-            .respond_with(|request: &wiremock::Request| {
-                let body: Value = serde_json::from_slice(&request.body).unwrap();
-                if body["model"] == "custom/decider" || body["model"] == DEFAULT_DECISION_MODEL {
-                    ResponseTemplate::new(200).set_body_json(json!({
-                        "answers": {"greeting": {"type": "choice", "choice": "yes"}}
-                    }))
-                } else {
-                    ResponseTemplate::new(400)
-                        .set_body_json(json!({"error": {"message": "Model not found"}}))
-                }
-            })
-            .mount(&server)
-            .await;
+        mount_decision_models(&server, &[DEFAULT_DECISION_MODEL, "custom/decider"]).await;
         let uri = server.uri();
         let app = TestState::with_config(|config| {
             config.platform_urls.openrouter_api = format!("{uri}/api/v1");
             config.platform_urls.openrouter_decisions = format!("{uri}/api/alpha/decisions");
         })
         .await;
-        let decision_requests = || async {
+        let catalog_requests = || async {
+            server
+                .received_requests()
+                .await
+                .unwrap()
+                .iter()
+                .filter(|request| {
+                    request.url.path() == "/api/v1/models"
+                        && request.url.query() == Some("output_modalities=decisions")
+                })
+                .count()
+        };
+        let decision_probes = || async {
             server
                 .received_requests()
                 .await
@@ -790,7 +839,11 @@ mod tests {
                 .filter(|request| request.url.path() == "/api/alpha/decisions")
                 .count()
         };
-        let with_decision = |model: MaybeUndefined<String>| AiSettingsInput {
+        let with_tags = |enabled: MaybeUndefined<bool>,
+                         use_main: MaybeUndefined<bool>,
+                         model: MaybeUndefined<String>| AiSettingsInput {
+            ai_tags_enabled: enabled,
+            use_main_model_for_tags: use_main,
             decision_model: model,
             ..input(
                 Some("test-openrouter-key"),
@@ -799,25 +852,44 @@ mod tests {
             )
         };
 
-        // Unchanged (default) decision models are not probed.
-        let saved = update(&app.state, with_decision(MaybeUndefined::Undefined))
-            .await
-            .unwrap();
+        // Unchanged (default) decision models are not checked.
+        let saved = update(
+            &app.state,
+            with_tags(
+                MaybeUndefined::Undefined,
+                MaybeUndefined::Undefined,
+                MaybeUndefined::Undefined,
+            ),
+        )
+        .await
+        .unwrap();
+        assert!(saved.ai_tags_enabled);
+        assert!(!saved.use_main_model_for_tags);
         assert_eq!(saved.decision_model(), DEFAULT_DECISION_MODEL);
-        assert_eq!(decision_requests().await, 0);
+        assert_eq!(catalog_requests().await, 0);
+        assert_eq!(decision_probes().await, 0);
 
         let custom = update(
             &app.state,
-            with_decision(MaybeUndefined::Value(" custom/decider ".into())),
+            with_tags(
+                MaybeUndefined::Undefined,
+                MaybeUndefined::Undefined,
+                MaybeUndefined::Value(" custom/decider ".into()),
+            ),
         )
         .await
         .unwrap();
         assert_eq!(custom.decision_model(), "custom/decider");
-        assert_eq!(decision_requests().await, 1);
+        assert_eq!(catalog_requests().await, 1);
+        assert_eq!(decision_probes().await, 0);
 
         let errors = match update(
             &app.state,
-            with_decision(MaybeUndefined::Value("missing/decider".into())),
+            with_tags(
+                MaybeUndefined::Undefined,
+                MaybeUndefined::Undefined,
+                MaybeUndefined::Value("missing/decider".into()),
+            ),
         )
         .await
         {
@@ -826,22 +898,69 @@ mod tests {
         };
         assert_eq!(
             errors.to_string(),
-            "decision model \"missing/decider\" could not be used. OpenRouter: Model not found"
+            "decision model OpenRouter decision model \"missing/decider\" was not found."
         );
         assert_eq!(
             settings(&app.state).await.unwrap().decision_model(),
             "custom/decider"
         );
 
-        // Blank restores the default, stored as NULL.
+        // Blank restores the default (stored as NULL) via the catalog without a live probe.
         let reset = update(
             &app.state,
-            with_decision(MaybeUndefined::Value("  ".into())),
+            with_tags(
+                MaybeUndefined::Undefined,
+                MaybeUndefined::Undefined,
+                MaybeUndefined::Value("  ".into()),
+            ),
         )
         .await
         .unwrap();
         assert_eq!(reset.decision_model, None);
         assert_eq!(reset.decision_model(), DEFAULT_DECISION_MODEL);
+        assert_eq!(decision_probes().await, 0);
+
+        // Disabling AI tags or switching to the main model skips decision-model validation.
+        let before = catalog_requests().await;
+        let disabled = update(
+            &app.state,
+            with_tags(
+                MaybeUndefined::Value(false),
+                MaybeUndefined::Undefined,
+                MaybeUndefined::Value("missing/decider".into()),
+            ),
+        )
+        .await
+        .unwrap();
+        assert!(!disabled.ai_tags_enabled);
+        assert_eq!(catalog_requests().await, before);
+
+        let main_model = update(
+            &app.state,
+            with_tags(
+                MaybeUndefined::Value(true),
+                MaybeUndefined::Value(true),
+                MaybeUndefined::Value("missing/decider".into()),
+            ),
+        )
+        .await
+        .unwrap();
+        assert!(main_model.ai_tags_enabled);
+        assert!(main_model.use_main_model_for_tags);
+        assert_eq!(catalog_requests().await, before);
+
+        // Switching back to the decision model validates the stored decision model.
+        let reactivate = update(
+            &app.state,
+            with_tags(
+                MaybeUndefined::Value(true),
+                MaybeUndefined::Value(false),
+                MaybeUndefined::Undefined,
+            ),
+        )
+        .await;
+        assert!(matches!(reactivate, Err(UpdateError::Invalid(_))));
+        assert_eq!(catalog_requests().await, before + 1);
     }
 
     #[tokio::test]

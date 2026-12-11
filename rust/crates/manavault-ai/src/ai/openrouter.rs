@@ -81,6 +81,7 @@ pub struct Turn {
 enum Operation {
     DeckAnalysis,
     DeckQuestion,
+    CardCategories,
 }
 
 impl Operation {
@@ -88,6 +89,7 @@ impl Operation {
         match self {
             Self::DeckAnalysis => "deck_analysis",
             Self::DeckQuestion => "deck_question",
+            Self::CardCategories => "card_categories",
         }
     }
 
@@ -95,6 +97,7 @@ impl Operation {
         match self {
             Self::DeckAnalysis => "OpenRouter could not analyze this deck.",
             Self::DeckQuestion => "OpenRouter could not answer this question.",
+            Self::CardCategories => "OpenRouter could not categorize these cards.",
         }
     }
 
@@ -102,6 +105,7 @@ impl Operation {
         match self {
             Self::DeckAnalysis => "Could not reach OpenRouter to analyze this deck.",
             Self::DeckQuestion => "Could not reach OpenRouter to answer this question.",
+            Self::CardCategories => "Could not reach OpenRouter to categorize these cards.",
         }
     }
 
@@ -123,6 +127,15 @@ impl Operation {
                 "OpenRouter returned an incomplete answer."
             }
             (Self::DeckQuestion, DecodeError::Invalid) => "OpenRouter returned an invalid answer.",
+            (Self::CardCategories, DecodeError::TokenLimit) => {
+                "OpenRouter ran out of output tokens before finishing card tagging."
+            }
+            (Self::CardCategories, DecodeError::Incomplete) => {
+                "OpenRouter returned incomplete card tags."
+            }
+            (Self::CardCategories, DecodeError::Invalid) => {
+                "OpenRouter returned invalid card tags."
+            }
         }
     }
 }
@@ -145,12 +158,13 @@ pub async fn analyze_deck(
     settings: &Configured,
     payload: &Value,
     tools: &[Tool],
+    include_card_assignments: bool,
 ) -> Result<Value, AiError> {
     let instructions = settings.deck_analysis_instructions.as_deref();
     let request = json!({
         "model": settings.model,
         "messages": [
-            {"role": "system", "content": analysis_prompt::system(instructions)},
+            {"role": "system", "content": analysis_prompt::system_with_options(instructions, include_card_assignments)},
             {"role": "user", "content": analysis_prompt::user(payload)}
         ],
         "session_id": session_id("deck-analysis", &payload.to_string()),
@@ -161,11 +175,40 @@ pub async fn analyze_deck(
             "json_schema": {
                 "name": "manavault_deck_analysis",
                 "strict": true,
-                "schema": analysis_prompt::schema(instructions)
+                "schema": analysis_prompt::schema_with_options(instructions, include_card_assignments)
             }
         }
     });
     complete(state, settings, request, tools, Operation::DeckAnalysis).await
+}
+
+/// Asks the main model to assign categories to a set of cards in one
+/// structured completion (no tools).
+pub async fn categorize_cards(
+    state: &AppState,
+    settings: &Configured,
+    system: &str,
+    user_payload: &Value,
+    schema: Value,
+) -> Result<Value, AiError> {
+    let request = json!({
+        "model": settings.model,
+        "messages": [
+            {"role": "system", "content": system},
+            {"role": "user", "content": user_payload.to_string()}
+        ],
+        "max_tokens": MAX_TOKENS,
+        "plugins": [{"id": "response-healing"}],
+        "response_format": {
+            "type": "json_schema",
+            "json_schema": {
+                "name": "manavault_card_assignments",
+                "strict": true,
+                "schema": schema
+            }
+        }
+    });
+    complete(state, settings, request, &[], Operation::CardCategories).await
 }
 
 /// `ask_deck_question/3`: the raw structured answer object.

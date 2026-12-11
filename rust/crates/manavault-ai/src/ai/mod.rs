@@ -86,6 +86,11 @@ pub struct Configured {
     pub api_key: String,
     pub model: String,
     pub deck_analysis_instructions: Option<String>,
+    /// Whether AI card tagging runs for saved decks.
+    pub ai_tags_enabled: bool,
+    /// When true, the main analysis model assigns AI tags instead of a
+    /// separate decision model.
+    pub use_main_model_for_tags: bool,
     /// The decision model that assigns AI tags to deck cards.
     pub decision_model: String,
     /// `OpenRouter`'s `reasoning.effort`; `None` leaves the model's default.
@@ -103,6 +108,8 @@ impl Configured {
                 api_key,
                 model,
                 deck_analysis_instructions: settings.deck_analysis_instructions,
+                ai_tags_enabled: settings.ai_tags_enabled,
+                use_main_model_for_tags: settings.use_main_model_for_tags,
                 decision_model,
                 reasoning_effort: settings.reasoning_effort,
             }),
