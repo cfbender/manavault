@@ -159,6 +159,31 @@ pub async fn search_sets(
     .await
 }
 
+/// Distinct artist names containing the term, ordered alphabetically.
+pub async fn search_artists(
+    pool: &SqlitePool,
+    term: &str,
+    limit: i64,
+) -> Result<Vec<String>, sqlx::Error> {
+    let query = term.trim();
+    if query.is_empty() {
+        return Ok(Vec::new());
+    }
+    let pattern = name_match::substring_pattern(&query.to_lowercase());
+    sqlx::query_scalar!(
+        r#"SELECT p.artist AS "artist!"
+           FROM scryfall_printings AS p
+           WHERE p.artist IS NOT NULL AND p.artist != '' AND lower(p.artist) LIKE ?1 ESCAPE '\'
+           GROUP BY p.artist
+           ORDER BY p.artist ASC
+           LIMIT ?2"#,
+        pattern,
+        limit
+    )
+    .fetch_all(pool)
+    .await
+}
+
 /// The printing at a set and collector number (`get_printing/2`).
 pub async fn get_printing(
     pool: &SqlitePool,

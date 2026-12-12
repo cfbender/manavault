@@ -82,6 +82,7 @@ export type FullscreenPrinting = {
   ownedCount?: number | null
   priceText?: string | null
   rarity?: string | null
+  artist?: string | null
   setCode?: string | null
   setName?: string | null
 }
@@ -130,6 +131,7 @@ export function FullscreenPrintingDialog({
     setLabel || null,
     printing?.setName || null,
     printing?.rarity ? titleize(printing.rarity) : null,
+    printing?.artist || null,
   ]
     .filter(present)
     .join(" · ")

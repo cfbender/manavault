@@ -716,8 +716,12 @@ async fn filters_cover_search_and_metadata_facets() {
 #[tokio::test]
 async fn filters_support_scryfall_search_syntax() {
     let app = TestApp::new().await;
-    app.import_cards(&[black_lotus(), time_walk(), plains()])
-        .await;
+    app.import_cards(&[
+        merge(black_lotus(), json!({"artist": "Christopher Rush"})),
+        merge(time_walk(), json!({"artist": "Amy Weber"})),
+        merge(plains(), json!({"artist": "Jesper Myrfors"})),
+    ])
+    .await;
     let lotus = create_item(&app, "scryfall-printing-1", Attrs::default())
         .await
         .record
@@ -757,6 +761,13 @@ async fn filters_support_scryfall_search_syntax() {
     assert_eq!(search_ids(&app, "rarity>=rare").await, [lotus, walk]);
     assert_eq!(count(&app, &ItemFilters::search("rarity>=rare")).await, 2);
     assert_eq!(search_ids(&app, "artist:Someone").await, Vec::<i64>::new());
+    assert_eq!(
+        search_ids(&app, "artist:\"Christopher Rush\"").await,
+        [lotus]
+    );
+    assert_eq!(search_ids(&app, "a:weber").await, [walk]);
+    assert_eq!(search_ids(&app, "myrfors").await, [plains]);
+    assert_eq!(search_ids(&app, "\"Amy Weber\"").await, [walk]);
     assert_eq!(search_ids(&app, "is:permanent").await, [lotus, plains]);
     assert_eq!(search_ids(&app, "is:spell").await, [lotus, walk]);
     assert_eq!(search_ids(&app, "quantity>1").await, Vec::<i64>::new());

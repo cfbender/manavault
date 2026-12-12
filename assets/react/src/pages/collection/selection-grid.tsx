@@ -512,6 +512,7 @@ function fullscreenPrinting(group: CollectionItemGroup): FullscreenPrinting {
     ownedCount: group.quantity,
     priceText: finish ? group.items[0].priceText : null,
     rarity: printing?.rarity,
+    artist: printing?.artist,
     setCode: printing?.setCode,
     setName: printing?.setName,
   }

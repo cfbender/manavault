@@ -252,6 +252,13 @@ async fn surfaces_matching_printings_first_then_earliest() {
     assert_eq!(set_codes(&cards[0]), ["leb", "lea", "2ed"]);
     let cards = search(&app, "usd>=3").await;
     assert_eq!(set_codes(&cards[0]), ["leb", "2ed", "lea"]);
+
+    let app = TestApp::new().await;
+    let shuler = merge(black_lotus(), json!({"artist": "Douglas Shuler"}));
+    let staples = merge(black_lotus_beta(), json!({"artist": "Greg Staples"}));
+    app.import_cards(&[shuler, staples]).await;
+    let cards = search(&app, "artist:\"Greg Staples\"").await;
+    assert_eq!(set_codes(&cards[0]), ["leb", "lea"]);
 }
 
 #[tokio::test]

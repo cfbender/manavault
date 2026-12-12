@@ -9,8 +9,8 @@ use crate::catalog::edhrec::{self, CardEdhrec};
 use crate::catalog::printing::Printing;
 use crate::catalog::search::cards::{SearchOptions, Sort, TokenScope, search_cards};
 use crate::catalog::search::printings::{
-    PrintingReference, SetSuggestion, printing_by_reference, scanner_printings, search_sets,
-    set_illustration_ids,
+    PrintingReference, SetSuggestion, printing_by_reference, scanner_printings, search_artists,
+    search_sets, set_illustration_ids,
 };
 use crate::catalog::search::{cards_by_name, suggestions};
 use crate::catalog::sets::{self, CardSet};
@@ -86,6 +86,21 @@ impl CardQueries {
         limit: Option<i64>,
     ) -> Result<Vec<SetSuggestion>> {
         search_sets(
+            &state(ctx).db,
+            q.as_deref().unwrap_or(""),
+            limit.unwrap_or(8),
+        )
+        .await
+        .map_err(db_error)
+    }
+
+    async fn artist_suggestions(
+        &self,
+        ctx: &Context<'_>,
+        q: Option<String>,
+        limit: Option<i64>,
+    ) -> Result<Vec<String>> {
+        search_artists(
             &state(ctx).db,
             q.as_deref().unwrap_or(""),
             limit.unwrap_or(8),

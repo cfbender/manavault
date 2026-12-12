@@ -7,6 +7,7 @@ export type ManaColor = "w" | "u" | "b" | "r" | "g" | "c"
 
 export type CollectionFilterState = {
   name: string
+  artist: string
   oracle: string
   typeLine: string
   colors: ManaColor[]
@@ -45,6 +46,7 @@ const MANA_COLORS: readonly ManaColor[] = ["w", "u", "b", "r", "g", "c"]
 
 export const EMPTY_COLLECTION_FILTERS: CollectionFilterState = {
   name: "",
+  artist: "",
   oracle: "",
   typeLine: "",
   colors: [],
@@ -78,6 +80,7 @@ export const EMPTY_COLLECTION_FILTERS: CollectionFilterState = {
 export function buildCollectionFilterQuery(filters: CollectionFilterState) {
   const terms = [
     textPredicate("name", filters.name),
+    textPredicate("artist", filters.artist),
     textPredicate("oracle", filters.oracle),
     textPredicate("type", filters.typeLine),
     colorPredicate("c", filters.colorOperator, filters.colors),
@@ -113,6 +116,7 @@ export function combineCollectionQueries(...parts: string[]) {
 export function countActiveCollectionFilters(filters: CollectionFilterState) {
   return [
     filters.name.trim(),
+    filters.artist.trim(),
     filters.oracle.trim(),
     filters.typeLine.trim(),
     filters.colors.length,
@@ -148,6 +152,7 @@ export function encodeCollectionFilters(filters: CollectionFilterState) {
 
   return JSON.stringify({
     name: trimmedValue(filters.name),
+    artist: trimmedValue(filters.artist),
     oracle: trimmedValue(filters.oracle),
     typeLine: trimmedValue(filters.typeLine),
     colors: filters.colors.length ? filters.colors : undefined,
@@ -216,6 +221,7 @@ export function decodeCollectionFilters(value: unknown): CollectionFilterState {
   if (!isRecord(decoded)) return filters
 
   filters.name = stringValue(decoded.name)
+  filters.artist = stringValue(decoded.artist)
   filters.oracle = stringValue(decoded.oracle)
   filters.typeLine = stringValue(decoded.typeLine)
   filters.colors = filteredValues(decoded.colors, MANA_COLORS)

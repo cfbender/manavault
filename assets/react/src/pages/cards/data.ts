@@ -147,6 +147,7 @@ export const CardDocument = graphql(`
             collectorNumber
             lang
             rarity
+            artist
             ownedCount
             finishes
             imageUrl
@@ -237,6 +238,7 @@ export const CardCollectionItemsDocument = graphql(`
             imageUrl
             artCropUrl
             rarity
+            artist
             card {
               id
               oracleId

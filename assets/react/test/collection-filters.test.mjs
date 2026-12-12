@@ -165,6 +165,18 @@ test("legacy single set filters decode into the sets list", () => {
   })
 })
 
+test("artist filter quotes spaces, counts as active, and round trips", () => {
+  const filters = cloneCollectionFilters(EMPTY_COLLECTION_FILTERS)
+  filters.artist = "Rebecca Guay"
+
+  assert.equal(buildCollectionFilterQuery(filters), 'artist:"Rebecca Guay"')
+  assert.equal(countActiveCollectionFilters(filters), 1)
+  assert.deepEqual(decodeCollectionFilters(encodeCollectionFilters(filters)), filters)
+
+  filters.artist = "Rush"
+  assert.equal(buildCollectionFilterQuery(filters), "artist:Rush")
+})
+
 test("purchase price and added date ranges emit bounded predicates", () => {
   const filters = cloneCollectionFilters(EMPTY_COLLECTION_FILTERS)
   filters.purchasePriceMin = "1"

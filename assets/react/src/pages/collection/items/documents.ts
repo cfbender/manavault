@@ -34,6 +34,7 @@ export const CollectionItemFieldsFragment = graphql(`
       imageUrl
       artCropUrl
       rarity
+      artist
       card {
         id
         oracleId

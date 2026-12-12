@@ -170,6 +170,9 @@ CREATE INDEX "scryfall_printings_set_preview_index" ON "scryfall_printings" (
   "scryfall_id"
 );
 CREATE INDEX "scryfall_cards_name_layout_index" ON "scryfall_cards" ("name", "layout");
+CREATE INDEX "scryfall_printings_artist_index"
+ON "scryfall_printings" ("artist")
+WHERE "artist" IS NOT NULL AND "artist" != '';
 INSERT INTO schema_migrations VALUES(20260101000000,NULL);
 INSERT INTO schema_migrations VALUES(20260102000000,NULL);
 INSERT INTO schema_migrations VALUES(20260103000000,NULL);
@@ -261,3 +264,4 @@ INSERT INTO schema_migrations VALUES(20261117184023,NULL);
 INSERT INTO schema_migrations VALUES(20261118003246,NULL);
 INSERT INTO schema_migrations VALUES(20261118062621,NULL);
 INSERT INTO schema_migrations VALUES(20261211224300,NULL);
+INSERT INTO schema_migrations VALUES(20261212043918,NULL);

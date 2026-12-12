@@ -174,8 +174,8 @@ fn for_predicate(predicate: &Predicate) -> Fragment {
     }
 }
 
-/// A loose term: card or flavor name, set code or name, collector number, or
-/// Scryfall id (`TextPredicates.plain_text/1`).
+/// A loose term: card or flavor name, set code or name, collector number,
+/// artist, or Scryfall id (`TextPredicates.plain_text/1`).
 #[must_use]
 pub fn plain_text(term: &str) -> Fragment {
     let pattern = name_match::substring_pattern(&downcase(term));
@@ -189,10 +189,11 @@ pub fn plain_text(term: &str) -> Fragment {
         "p.set_code",
         "p.set_name",
         "p.collector_number",
+        "p.artist",
         "p.scryfall_id",
     ] {
         fragment = fragment
-            .push(format!(" OR lower({column}) LIKE "))
+            .push(format!(" OR lower(coalesce({column}, '')) LIKE "))
             .text(pattern.clone())
             .push(" ESCAPE '\\'");
     }

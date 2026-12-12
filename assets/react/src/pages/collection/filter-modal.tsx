@@ -39,6 +39,7 @@ import {
   TYPE_OPTIONS,
 } from "./constants"
 import { createEmptyCollectionFilters } from "./storage"
+import { ArtistCombobox } from "./artist-combobox"
 import { SetCombobox } from "./set-combobox"
 
 export function CollectionFilterModal({
@@ -238,7 +239,8 @@ export function CollectionFilterModal({
                     Advanced filters
                   </span>
                   <span className="mt-1 block text-sm text-base-content/60">
-                    Oracle text, commander identity, collector number, price, and release date.
+                    Artist, oracle text, commander identity, collector number, price, and release
+                    date.
                   </span>
                 </span>
                 <span className="text-sm font-bold text-primary group-open:hidden">Show</span>
@@ -248,6 +250,13 @@ export function CollectionFilterModal({
               </summary>
 
               <div className="divide-y divide-base-300 border-t border-base-300">
+                <FilterSection label="Artist" syntax='artist:"Rebecca Guay"'>
+                  <ArtistCombobox
+                    value={draft.artist}
+                    onValueChange={(artist) => update("artist", artist)}
+                  />
+                </FilterSection>
+
                 <FilterSection label="Oracle text" syntax="oracle:draw">
                   <Input
                     value={draft.oracle}

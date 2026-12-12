@@ -235,12 +235,23 @@ async fn printing_by_reference_prefers_the_most_exact_part_that_resolves() {
 }
 
 #[tokio::test]
-async fn name_and_set_suggestions() {
-    let app = three_cards().await;
+async fn name_set_and_artist_suggestions() {
+    let app = TestApp::new().await;
+    app.import_cards(&[
+        merge(time_walk(), json!({"artist": "Amy Weber"})),
+        merge(black_lotus(), json!({"artist": "Christopher Rush"})),
+        merge(black_lotus_beta(), json!({"artist": "Christopher Rush"})),
+        merge(plains(), json!({"artist": "Jesper Myrfors"})),
+    ])
+    .await;
     let data = app
         .gql_data(
             r#"{ a: cardNameSuggestions(q: "lotsu") b: cardNameSuggestions cardNameSuggestions(q: "l", limit: 1)
-                 setSuggestions(q: "ALPHA") { setCode setName } none: setSuggestions(q: " ") { setCode } }"#,
+                 setSuggestions(q: "ALPHA") { setCode setName } none: setSuggestions(q: " ") { setCode }
+                 artistSuggestions(q: "rush")
+                 artistsAll: artistSuggestions(q: "e", limit: 2)
+                 artistsNone: artistSuggestions(q: " ")
+                 lotus: card(id: "oracle-1") { primaryPrinting { artist } } }"#,
             json!({}),
         )
         .await;
@@ -253,6 +264,13 @@ async fn name_and_set_suggestions() {
         json!([{"setCode": "lea", "setName": "Limited Edition Alpha"}])
     );
     assert_eq!(data["none"], json!([]));
+    assert_eq!(data["artistSuggestions"], json!(["Christopher Rush"]));
+    assert_eq!(data["artistsAll"], json!(["Amy Weber", "Christopher Rush"]));
+    assert_eq!(data["artistsNone"], json!([]));
+    assert_eq!(
+        data["lotus"]["primaryPrinting"]["artist"],
+        json!("Christopher Rush")
+    );
 }
 
 fn scan_printing(

@@ -1,6 +1,6 @@
 {
   "db_name": "SQLite",
-  "query": "SELECT p.scryfall_id AS \"scryfall_id!: lotus::ScryfallId\",\n                 p.oracle_id AS \"oracle_id!: lotus::OracleId\", p.set_code AS \"set_code!\",\n                 p.set_name AS \"set_name?\", p.collector_number AS \"collector_number!\",\n                 p.illustration_id AS \"illustration_id?\", p.lang AS \"lang!\",\n                 p.flavor_name AS \"flavor_name?\", p.flavor_text AS \"flavor_text?\",\n                 p.rarity AS \"rarity?\", p.finishes AS \"finishes!\", p.promo_types AS \"promo_types!\",\n                 p.promo AS \"promo!: bool\", p.image_uris AS \"image_uris!\", p.prices AS \"prices!\",\n                 p.released_at AS \"released_at?\", p.tcgplayer_id AS \"tcgplayer_id?\",\n                 p.tcgplayer_etched_id AS \"tcgplayer_etched_id?\",\n                 p.frame_effects AS \"frame_effects!\", p.border_color AS \"border_color?\",\n                 p.full_art AS \"full_art!: bool\"\n               FROM scryfall_printings AS p WHERE p.scryfall_id IN (SELECT value FROM json_each(?1))",
+  "query": "SELECT p.scryfall_id AS \"scryfall_id!: lotus::ScryfallId\",\n                 p.oracle_id AS \"oracle_id!: lotus::OracleId\", p.set_code AS \"set_code!\",\n                 p.set_name AS \"set_name?\", p.collector_number AS \"collector_number!\",\n                 p.illustration_id AS \"illustration_id?\", p.lang AS \"lang!\",\n                 p.flavor_name AS \"flavor_name?\", p.flavor_text AS \"flavor_text?\",\n                 p.rarity AS \"rarity?\", p.finishes AS \"finishes!\", p.promo_types AS \"promo_types!\",\n                 p.promo AS \"promo!: bool\", p.image_uris AS \"image_uris!\", p.prices AS \"prices!\",\n                 p.released_at AS \"released_at?\", p.tcgplayer_id AS \"tcgplayer_id?\",\n                 p.tcgplayer_etched_id AS \"tcgplayer_etched_id?\",\n                 p.frame_effects AS \"frame_effects!\", p.border_color AS \"border_color?\",\n                 p.full_art AS \"full_art!: bool\", p.artist AS \"artist?\"\n               FROM scryfall_printings AS p WHERE p.oracle_id = ?1\n         ORDER BY CASE WHEN p.illustration_id = ?2 OR p.scryfall_id = ?3 THEN 0 ELSE 1 END ASC,\n                  p.released_at DESC, p.set_code ASC, p.collector_number ASC\n         LIMIT 300",
   "describe": {
     "columns": [
       {
@@ -233,10 +233,21 @@
             "name": "full_art"
           }
         }
+      },
+      {
+        "name": "artist?",
+        "ordinal": 21,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "scryfall_printings",
+            "name": "artist"
+          }
+        }
       }
     ],
     "parameters": {
-      "Right": 1
+      "Right": 3
     },
     "nullable": [
       true,
@@ -259,8 +270,9 @@
       true,
       false,
       true,
-      false
+      false,
+      true
     ]
   },
-  "hash": "f2eb0f058d74b40e67897904930dd001d60793fc16167717c6fdccf5c8ea33a3"
+  "hash": "4347efb637035103ef135cf3bac8c969bad59e115f84f38ac432f9b01759e3be"
 }

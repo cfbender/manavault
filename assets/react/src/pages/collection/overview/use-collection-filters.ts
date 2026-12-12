@@ -148,6 +148,8 @@ function collectionFilterChips(
   const search = appliedSearch.trim()
   if (search) chips.push({ key: "search", label: `Search: ${search}` })
   if (filters.name.trim()) chips.push({ key: "name", label: `Name: ${filters.name.trim()}` })
+  if (filters.artist.trim())
+    chips.push({ key: "artist", label: `Artist: ${filters.artist.trim()}` })
   if (filters.typeLine.trim())
     chips.push({ key: "type", label: `Type: ${filters.typeLine.trim()}` })
   if (filters.colors.length) {

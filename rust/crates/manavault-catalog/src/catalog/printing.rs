@@ -31,7 +31,7 @@ macro_rules! printing_query {
                  p.released_at AS "released_at?", p.tcgplayer_id AS "tcgplayer_id?",
                  p.tcgplayer_etched_id AS "tcgplayer_etched_id?",
                  p.frame_effects AS "frame_effects!", p.border_color AS "border_color?",
-                 p.full_art AS "full_art!: bool"
+                 p.full_art AS "full_art!: bool", p.artist AS "artist?"
                FROM scryfall_printings AS p "# + $tail
             $(, $arg)*
         )
@@ -64,6 +64,7 @@ pub struct PrintingRecord {
     pub frame_effects: String,
     pub border_color: Option<String>,
     pub full_art: bool,
+    pub artist: Option<String>,
 }
 
 impl PrintingRecord {
@@ -427,6 +428,10 @@ impl Printing {
 
     async fn full_art(&self) -> bool {
         self.record.full_art
+    }
+
+    async fn artist(&self) -> Option<&str> {
+        self.record.artist.as_deref()
     }
 
     /// Current price in cents for a finish, from the selected price source with finish fallback.

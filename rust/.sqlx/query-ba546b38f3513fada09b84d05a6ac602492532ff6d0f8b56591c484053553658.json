@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT p.artist AS \"artist!\"\n           FROM scryfall_printings AS p\n           WHERE p.artist IS NOT NULL AND p.artist != '' AND lower(p.artist) LIKE ?1 ESCAPE '\\'\n           GROUP BY p.artist\n           ORDER BY p.artist ASC\n           LIMIT ?2",
+  "describe": {
+    "columns": [
+      {
+        "name": "artist!",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "scryfall_printings",
+            "name": "artist"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "ba546b38f3513fada09b84d05a6ac602492532ff6d0f8b56591c484053553658"
+}

@@ -191,7 +191,7 @@ function NoCardResults({
   return (
     <EmptyState
       title="No cards found"
-      description="Try an exact-name search, remove filters, or use catalog syntax such as set:lea, type:artifact, or oracle:draw."
+      description="Try an exact-name search, remove filters, or use catalog syntax such as set:lea, artist:rush, type:artifact, or oracle:draw."
       action={
         <div className="flex flex-wrap justify-center gap-2">
           {query.trim() ? (
