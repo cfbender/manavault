@@ -8,6 +8,29 @@ See [docs/releasing.md](docs/releasing.md) for maintainer instructions.
 
 ---
 
+## [2.6.0] - 2026-12-14
+
+### Bug Fixes
+
+- **deps:** Bump jdx/mise-action from 5.3.0 to 5.4.0 (#189) ([`dba285b6`](../../commit/dba285b625a9deda7ddf67d0768d4c8161a78e46))
+- **deps:** Bump cookie in /rust in the cargo group across 1 directory (#190) ([`30626d24`](../../commit/30626d244db59237211d14a3a53a7ddb980fdb35))
+- **deps:** Bump jdx/mise-action from 5.4.0 to 5.5.0 (#193) ([`a4f6e035`](../../commit/a4f6e03530a2f025ce6293295dfd43c97d34e71a))
+- **deps:** Bump softprops/action-gh-release from 3.0.4 to 3.0.5 (#194) ([`6cfdd813`](../../commit/6cfdd813212e38c2f0757df1b5e4e52804277650))
+- **deps:** Bump rust from 1.100.0-alpine3.24 to 1.100.1-alpine3.24 (#195) ([`7d4bc86a`](../../commit/7d4bc86ad0e9ffea2204a9f4a08c8ee958011e9e))
+- **ai:** Apply December 2026 Commander bracket guidance to deck analysis ([`ca815846`](../../commit/ca81584658a679a2437fecfccf1ff87e4ce48f66))
+
+### Chores
+
+- Untrack local Claude settings and remove stale impeccable hook ([`ea8347bd`](../../commit/ea8347bd8041f881cbd260bf2c2ee42dfbb01377))
+
+### Features
+
+- **ai:** Assess role redundancy and on-curve mana in deck analysis ([`934d4d5a`](../../commit/934d4d5a4b1c836526960fca05242cc932126c3a))
+- **api:** Add read-only collection, deck detail, and collection check endpoints ([`799d101f`](../../commit/799d101fd2f34a2b9d22ee1230b17cf20c148d72))
+- **sets:** Add collection and want-list actions while browsing sets ([`b8cc14b0`](../../commit/b8cc14b03ea5cb95aa06122838491300256a6fe0))
+- **ai:** Add AI tagging toggles, catalog validation, and batched decisions ([`145b59f7`](../../commit/145b59f7b224d6015ab75f5ea5e189f138fb8d92))
+- **search:** Add artist search and filter across collection and cards ([`b462bee8`](../../commit/b462bee8c49c1173c0d0edf76130904dabbf7e26))
+
 ## [2.5.0] - 2026-11-25
 
 ### Bug Fixes
