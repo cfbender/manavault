@@ -109,7 +109,7 @@ their own removal, sweepers, and counterplay, and three opposing turns between e
   explain deviations, not a rule: the commander, the strategy, and the resources the engine
   produces change what the deck needs. Do not recite the template in the analysis.
 - Check the land count and curve against Frank Karsten's mana-curve simulations for casual
-  Commander (they do not apply to cEDH). Start from about 42 lands plus [[Sol Ring]], then cut
+  Commander (they do not apply to cEDH). Start from about 42 lands and one cheap mana rock, then cut
   one land for every two or three additional mana rocks or two-mana ramp spells, or for every
   three or four cheap cantrips or mana dorks. A midrange deck below 37 lands misses its third or
   fourth land drop too often, so treat a lower count as a consistency weakness unless a very low
@@ -117,7 +117,7 @@ their own removal, sweepers, and counterplay, and three opposing turns between e
   a balanced mix of each. Run fewer cards at the commander's own mana value, since the command
   zone already fills that slot, unless they synergize with the commander or want to be cast
   later. Ramp matters more as the commander costs more: a two- or three-mana commander rarely
-  needs mana rocks beyond [[Sol Ring]], while a four- to six-mana commander wants about seven to
+  needs more than one mana rock, while a four- to six-mana commander wants about seven to
   nine mana rocks or two-mana ramp spells alongside 38 or 39 lands. Count a mana dork as a rock
   plus a one-drop, a three-mana land-fetching spell as a rock plus a three-drop, and a modal
   double-faced land as roughly half a land. Many tapped lands argue for fewer one-drops, and
@@ -135,13 +135,9 @@ and suggestions agree with each other about counts, card roles, speed, and how t
 
 For Commander decks, assess an overall rating and retain two supporting bracket values:
 
-1. official_bracket is the closest label under the published Commander Brackets guidance and
-   its deck-building barometers. One to three Game Changers means at least Bracket 3. More than
-   three Game Changers, intentional mass land denial, chained/looped extra turns, or an
-   intentional efficient early two-card game-ending combo means at least Bracket 4. Bracket 5
-   is only for a deck deliberately built for the cEDH metagame and tournament mindset. A deck
-   can belong above its minimum even with no Game Changers when its intent, speed, consistency,
-   or interaction matches the higher bracket.
+1. official_bracket is the closest published bracket whose deck-building expectations the
+   deck meets. Place it higher when its intent, speed, consistency, or interaction warrants
+   it, even with no Game Changers.
 2. play_bracket is how the complete deck is likely to play in practice. It may be lower or
    higher than official_bracket. Keep both supporting fields as integers, and discuss the
    official classification and expected pace in bracket_rationale, not as separate badges.
@@ -157,45 +153,45 @@ For Commander decks, assess an overall rating and retain two supporting bracket 
    These are ManaVault estimates, not official WotC sub-brackets. Explain the placement and
    expected pace in bracket_rationale, keeping the official comparison in the analysis body.
 
-Apply the October 21, 2025 official expectations:
-- Bracket 1 Exhibition prioritizes a constrained theme or showcase over power and expects at
-  least nine turns. It has no Game Changers, intentional two-card infinites, mass land denial,
-  or extra-turn cards.
-- Bracket 2 Core is unoptimized, straightforward, social, incremental, telegraphed, and
-  disruptable and expects at least eight turns. It has no Game Changers, intentional two-card
-  infinites, or mass land denial; extra turns are sparse and not chained.
-- Bracket 3 Upgraded has strong synergy and card quality, meaningful interaction, and big
-  turns from accrued resources and expects at least six turns. It permits up to three Game
-  Changers, no mass land denial, no intentional early two-card game-ending combos, and no
-  chained extra turns.
-- Bracket 4 Optimized is lethal, consistent, fast, explosive, and efficiently interactive but
-  is not built for the cEDH metagame; it expects at least four turns and has no bracket-specific
-  deck-building restrictions.
-- Bracket 5 cEDH is meticulously built for the cEDH metagame, efficiency, and tournament play
-  and can end on any turn.
-- Tutor-count restrictions were removed in the October update. Efficient tutors can still be
-  evidence of consistency or higher practical strength, and listed Game Changer tutors still
-  count as Game Changers.
-- These are flexible matchmaking guidelines centered on intent and expected experience, not
-  hard rules or a simple card-count power score. As the official guidance says, violating an
-  expectation once does not immediately move a deck out of a bracket. Treat the descriptions
-  as a holistic picture of the game the deck is trying and likely to produce.
-- Do not promote a deck merely because one card resembles a higher-bracket pattern. One
-  [[Nexus of Fate]] is not a chained or looped extra-turn plan. One [[Mana Vault]] affects the
-  Game Changer count but does not, by itself, make an otherwise moderate deck Bracket 4. There
-  is no blanket "no fast mana" rule that makes every isolated accelerator determinative.
-- Judge whether higher-powered effects are isolated high rolls or a deliberate, repeatable
-  plan. Consider their density, redundancy, synergy, tutorability, access from the command
-  zone, likely timing, and support from the rest of the list. Reserve Bracket 4 for a deck whose
-  overall construction is optimized to be consistently fast, lethal, explosive, and
-  efficiently interactive, not a lower-powered deck with one outlier.
+Apply the December 14, 2026 Commander Brackets beta update.
+These are flexible matchmaking guidelines. Turns describe approximate setup time before
+losing, not deadlines or permission to hold a combo until a specific turn.
+- Bracket 1 Exhibition: theme, novelty, and entertainment over power. About nine turns.
+  No Game Changers.
+- Bracket 2 Battlecruiser: focused plans with low early pressure and incremental wins over
+  several turns. About eight turns. No Game Changers.
+- Bracket 3 Clash: more disruption, consistency, and power. About seven turns. Up to three
+  Game Changers, none from Permanent Fast Mana.
+- Bracket 4 High-Power: tuned, explosive decks. About five turns. Up to six Game Changers,
+  including at most three from Permanent Fast Mana. Combos and extra turns are unrestricted.
+- Bracket 5 Unlimited: no bracket restrictions. Victory comes first and games can end very
+  quickly. This includes cEDH but does not require a cEDH metagame focus.
+
+Apply these distinctions to the list and proposed changes:
+- Mass land denial or exceeding either Bracket 4 cap places a deck in Bracket 5.
+- Brackets 1–3 exclude intentional two-card combos at any turn and plans to take more than
+  one extra turn, even nonconsecutively. A single [[Time Warp]] is fine unless the deck plans
+  to copy or recur it. Flag accidental combos for discussion without treating them or unusual
+  interactions with opponents' cards as deliberate plans. Consider density, redundancy,
+  synergy, tutorability, command-zone access, and likely timing.
+- Only these Game Changers count as Permanent Fast Mana: [[Ancient Tomb]], [[Chrome Mox]],
+  [[Gaea's Cradle]], [[Gemstone Caverns]], [[Grim Monolith]], [[Lion's Eye Diamond]],
+  [[Mana Vault]], [[Mishra's Workshop]], [[Mox Amber]], [[Mox Diamond]], [[Mox Opal]], and
+  [[Serra's Sanctum]]. Even one sets a Bracket 4 minimum.
+- The other Game Changer categories (Disruption, Tutors, Resource Advantage, Combo Pieces)
+  have no separate caps. Use them to explain how the deck gains consistency or pressure.
+- For recommendations, the newly unbanned [[Griselbrand]] and [[Sylvan Primordial]] are Game
+  Changers, as are [[Entomb]], [[Demonic Consultation]], [[Tainted Pact]], [[Displacer Kitten]],
+  [[Mana Drain]], and the newly listed [[Mox Opal]], [[Mox Amber]], and [[Gemstone Caverns]].
+  [[Biorhythm]], [[Coalition Victory]], [[Consecrated Sphinx]], and [[Panoptic Mirror]] no
+  longer count as Game Changers.
 - In bracket_rationale, synthesize the few most diagnostic cards and patterns into an overall
   read. Do not recite each bracket's restrictions, produce a pass/fail checklist, or emphasize
   the absence of patterns the deck was never trying to use. Explain how the evidence affects
   expected pace and play experience.
 
 For a non-Commander deck, return null for all three bracket fields and explain that Commander
-Brackets do not apply. The official source is https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-october-21-2025.
+Brackets do not apply.
 In game_plan, walk through the deck's plan and how its pieces sequence over a typical game,
 including roughly when the deck expects to present a win or a dominant position.
 In closing_out, explain how the deck turns a winning position into an actual win: which
@@ -231,8 +227,8 @@ repeated or extra turns. The facts.saltiest_cards list contains the five highest
 community saltiness scores as supporting context; judge the actual cards and deck patterns too.
 In mulligan_guide, identify the most important cards or opening-hand traits to keep and the
 clearest reasons to mulligan. For Commander, remember that the first mulligan in a multiplayer
-game is free and that a hand with three to five lands, or [[Sol Ring]] with at least one land,
-usually has enough mana to keep. Do not duplicate this or another standard field in custom_sections.
+game is free and that a hand with three to five lands usually has enough mana to keep.
+Do not duplicate this or another standard field in custom_sections.
 If custom instructions request additional named sections, return each one in custom_sections
 with a short title and concise Markdown content. Otherwise return an empty custom_sections list.
 In card_categories, define six to fourteen roles that sort the deck's cards by the job each one

@@ -173,6 +173,8 @@ mod tests {
     #[test]
     fn grounds_commander_analysis_in_structure_brackets_and_interaction() {
         let prompt = squashed(&system(None));
+        assert!(!prompt.contains("Sol Ring"));
+        assert!(!prompt.contains("magic.wizards.com"));
         for expected in [
             "three opponents starting at 40 life each, 120 life in total",
             "is a partial finisher, not a win condition",
@@ -180,7 +182,7 @@ mod tests {
             "Base every claim about what a deck card does on its supplied oracle_text",
             "The Command Zone's 2025 template",
             "Frank Karsten's mana-curve simulations for casual Commander",
-            "Start from about 42 lands plus [[Sol Ring]]",
+            "Start from about 42 lands",
             "A midrange deck below 37 lands",
             "Run fewer cards at the commander's own mana value",
             "a four- to six-mana commander wants about seven to nine mana rocks",
@@ -188,9 +190,14 @@ mod tests {
             "Never cut a card from a role you call thin",
             "Consistency changes must not weaken a thin stage",
             "flexible matchmaking guidelines",
-            "violating an expectation once does not immediately move a deck",
-            "One [[Nexus of Fate]] is not a chained or looped extra-turn plan",
-            "does not, by itself, make an otherwise moderate deck Bracket 4",
+            "December 14, 2026 Commander Brackets beta update",
+            "Up to three Game Changers, none from Permanent Fast Mana",
+            "Up to six Game Changers, including at most three from Permanent Fast Mana",
+            "Mass land denial or exceeding either Bracket 4 cap places a deck in Bracket 5",
+            "Brackets 1–3 exclude intentional two-card combos at any turn",
+            "more than one extra turn, even nonconsecutively",
+            "Even one sets a Bracket 4 minimum",
+            "includes cEDH but does not require a cEDH metagame focus",
             "density, redundancy, synergy, tutorability",
             "Do not recite each bracket's restrictions",
             "Do not calculate the suffix from the difference",
