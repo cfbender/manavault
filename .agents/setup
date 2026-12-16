@@ -161,7 +161,7 @@ run_step "Installing JavaScript dependencies" \
 
 if [[ ! -f .agents/skills/impeccable/SKILL.md ]]; then
   run_step "Installing Impeccable for Amp" \
-    mise exec -- aubx impeccable install -y --providers=codex --scope=project --no-hooks
+    mise exec -- aubx impeccable@4.13.14 install -y --providers=codex --scope=project --no-hooks
 else
   echo "==> Impeccable for Amp is already installed"
 fi
