@@ -211,6 +211,18 @@ export function DomeGallery({
     const el = sphereRef.current
     if (!el) return
     el.style.transform = `translateZ(calc(var(--radius) * -1)) rotateX(${xDeg}deg) rotateY(${yDeg}deg)`
+
+    const itemNodes = el.children
+    for (let index = 0; index < itemNodes.length; index += 1) {
+      const itemEl = itemNodes[index] as HTMLElement
+      const button = itemEl.firstElementChild as HTMLButtonElement | null
+      if (!button) continue
+      const rect = button.getBoundingClientRect()
+      // Only remove edge-on slivers (< 24px wide/tall) from pointer/keyboard targets while keeping the full dome visible.
+      const sliver = rect.width < 24 || rect.height < 24
+      itemEl.style.visibility = sliver ? "hidden" : ""
+      button.tabIndex = sliver || itemEl.dataset.duplicate === "true" ? -1 : 0
+    }
   }, [])
 
   const stopInertia = useCallback(() => {
@@ -316,7 +328,6 @@ export function DomeGallery({
       const radius = Math.round(
         clamp(Math.min(basis * fit, heightGuard), minRadius, maxRadiusValue),
       )
-      console.log(radius)
       const viewerPad = Math.max(8, Math.round(minDim * padFactor))
 
       root.style.setProperty("--radius", `${radius}px`)
@@ -345,7 +356,7 @@ export function DomeGallery({
 
   useEffect(() => {
     applyTransform(rotationRef.current.x, rotationRef.current.y)
-  }, [applyTransform])
+  }, [applyTransform, items])
 
   useEffect(() => {
     return () => stopInertia()
@@ -460,6 +471,7 @@ export function DomeGallery({
                 data-offset-y={item.y}
                 data-size-x={item.sizeX}
                 data-size-y={item.sizeY}
+                data-duplicate={item.isDuplicate ? "true" : undefined}
                 style={
                   {
                     "--offset-x": item.x,
@@ -474,7 +486,11 @@ export function DomeGallery({
                   type="button"
                   aria-hidden={item.isDuplicate || undefined}
                   tabIndex={item.isDuplicate ? -1 : undefined}
-                  aria-label={`Open ${item.alt || item.name}`}
+                  aria-label={
+                    item.isDuplicate
+                      ? `Open ${item.alt || item.name} (tile ${item.x},${item.y})`
+                      : `Open ${item.alt || item.name}`
+                  }
                   onClick={() => {
                     if (movedRef.current) return
                     if (performance.now() - lastDragEndAt.current < 80) return

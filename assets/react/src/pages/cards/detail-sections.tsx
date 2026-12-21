@@ -89,7 +89,7 @@ export function CardTagSummary({ card }: { card: CardDetail }) {
             href="https://edhrec.com/top/salt"
             target="_blank"
             rel="noreferrer"
-            className="font-semibold text-base-content/70 underline decoration-base-content/30 underline-offset-4 hover:text-primary focus-visible:rounded-field focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="inline-flex min-h-6 items-center font-semibold text-base-content/70 underline decoration-base-content/30 underline-offset-4 hover:text-primary focus-visible:rounded-field focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             EDHREC salt score
           </a>
@@ -108,7 +108,7 @@ function EdhrecRankLink({ children, href }: { children: ReactNode; href: string 
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="whitespace-nowrap font-mono font-black tabular-nums text-base-content underline decoration-base-content/30 underline-offset-4 hover:text-primary focus-visible:rounded-field focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      className="inline-flex min-h-6 items-center whitespace-nowrap font-mono font-black tabular-nums text-base-content underline decoration-base-content/30 underline-offset-4 hover:text-primary focus-visible:rounded-field focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
     >
       {children}
     </a>
@@ -167,8 +167,8 @@ export function CardLegalityPanel({
                 <Badge
                   tone={tone}
                   className={cn(
-                    "min-w-24 justify-center text-[0.65rem] font-black uppercase tracking-wide",
-                    tone === "neutral" && "border-base-content/20 text-base-content/50",
+                    "min-w-24 justify-center text-xs font-black uppercase tracking-wide",
+                    tone === "neutral" && "border-base-content/20 text-base-content/60",
                   )}
                 >
                   {legalityLabel}

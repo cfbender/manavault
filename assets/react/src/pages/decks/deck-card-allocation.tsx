@@ -24,7 +24,7 @@ export function DeckCardTagButton({
     <button
       type="button"
       className={cn(
-        "group/tag box-border inline-flex h-6 max-h-6 min-h-6 w-6 min-w-6 max-w-36 items-center justify-center gap-1 overflow-hidden rounded-full border px-0.5 py-0 text-[0.62rem] font-black leading-none shadow transition-all duration-150 hover:w-auto hover:px-1.5 focus-visible:w-auto focus-visible:px-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:hover:-translate-y-0.5",
+        "group/tag box-border inline-flex h-6 max-h-6 min-h-6 w-6 min-w-6 max-w-36 items-center justify-center gap-1 overflow-hidden rounded-full border px-0.5 py-0 text-[0.62rem] font-black leading-none shadow transition-[transform,opacity,background-color,border-color] duration-150 hover:w-auto hover:px-1.5 focus-visible:w-auto focus-visible:px-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:hover:-translate-y-0.5",
         tag?.className || "border-base-300 bg-base-100/95 text-base-content",
         !tag && !shareMode && "opacity-80 group-hover/deck-card:opacity-100",
         shareMode && !tag && "hidden",

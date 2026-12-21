@@ -87,6 +87,7 @@ export function CardTile({
   menuActions = [],
   morphKey,
   name,
+  overlayName,
   onSelect,
   pageMorphName,
   pageMorphActive = false,
@@ -129,6 +130,7 @@ export function CardTile({
   pageMorphName?: string
   pageMorphActive?: boolean
   name: ReactNode
+  overlayName?: string
   onSelect?: () => void
   onToggleForTrade?: () => void
   // selectRange is true for shift+click, letting the owner select a span of tiles.
@@ -457,7 +459,9 @@ export function CardTile({
         >
           <div className="grid w-full gap-2">
             <div className="min-w-0">
-              <div className="line-clamp-2 text-sm font-bold leading-tight drop-shadow">{name}</div>
+              <div className="line-clamp-2 text-sm font-bold leading-tight drop-shadow">
+                {showDetails && overlayName ? overlayName : name}
+              </div>
               {typeLine ? (
                 <div className="mt-0.5 line-clamp-1 text-xs text-white/70">{typeLine}</div>
               ) : null}
@@ -467,7 +471,18 @@ export function CardTile({
               <div className="flex min-w-0 items-center justify-between gap-2">
                 <span className="flex min-w-0 items-center gap-1.5">
                   <SetIcon rarity={rarity} setCode={setCode} />
-                  <span className="truncate">{setName ?? setLabel}</span>
+                  <span
+                    className="truncate"
+                    title={
+                      typeof setName === "string"
+                        ? setName
+                        : typeof setLabel === "string"
+                          ? setLabel
+                          : undefined
+                    }
+                  >
+                    {setName ?? setLabel}
+                  </span>
                 </span>
                 {price ? (
                   <span className="flex shrink-0 items-center gap-1 font-mono text-white/90">
@@ -520,7 +535,14 @@ export function CardTile({
               ) : null}
             </div>
             <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-              {setName ? <span className="min-w-0 truncate">{setName}</span> : null}
+              {setName ? (
+                <span
+                  className="min-w-0 truncate"
+                  title={typeof setName === "string" ? setName : undefined}
+                >
+                  {setName}
+                </span>
+              ) : null}
               {ownedLabel ? (
                 <span className="rounded-full border border-primary/30 px-2 py-0.5 font-bold text-primary">
                   {ownedLabel}

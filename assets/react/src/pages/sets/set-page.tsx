@@ -52,7 +52,7 @@ export type SetPageProps = {
 const lastPositions = new Map<string, string>()
 
 const VIEW_ITEM_CLASS =
-  "flex min-h-10 items-center gap-2 rounded-btn px-3 text-sm font-bold transition-colors hover:bg-base-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary data-[state=on]:bg-primary data-[state=on]:text-primary-content"
+  "flex min-h-10 items-center gap-2 rounded-btn px-3 text-sm font-bold transition-colors hover:bg-base-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary data-[state=on]:bg-primary data-[state=on]:text-primary-content dark:data-[state=on]:bg-[color-mix(in_oklch,var(--color-primary),var(--color-base-100)_22%)]"
 
 function formatReleased(value?: string | null) {
   if (!value) return null

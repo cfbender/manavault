@@ -239,8 +239,11 @@ function DeckTagRow({
       <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-base-300/70">
         {progressPercent !== null ? (
           <div
-            className="h-full rounded-full transition-[width]"
-            style={{ width: `${progressPercent}%`, backgroundColor: tag.color }}
+            className="h-full origin-left rounded-full transition-transform duration-200 motion-reduce:transition-none"
+            style={{
+              transform: `scaleX(${Math.max(0, Math.min(100, progressPercent)) / 100})`,
+              backgroundColor: tag.color,
+            }}
           />
         ) : null}
       </div>

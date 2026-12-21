@@ -81,11 +81,12 @@ const CardResultItem = memo(function CardResultItem({
             search={searchParams}
             viewTransition
             onClick={() => markCardPageSource(card.id)}
-            className="rounded-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
+            className="inline-flex min-h-6 items-center rounded-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
           >
             {card.name}
           </Link>
         }
+        overlayName={card.name}
         onSelect={() => onSelectCard(card.id)}
         primaryActionLabel={`View ${card.name}`}
         price={printing?.priceText}

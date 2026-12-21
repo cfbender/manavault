@@ -403,7 +403,7 @@ export function BulkCleanDialog({
                                             >
                                               <input
                                                 type="checkbox"
-                                                className="checkbox checkbox-sm checkbox-primary"
+                                                className="checkbox checkbox-primary h-6 w-6"
                                                 checked={checked}
                                                 aria-label={`Pulled ${pull.quantity} ${card.cardName} ${printing} from ${group.locationName}`}
                                                 onChange={(event) =>

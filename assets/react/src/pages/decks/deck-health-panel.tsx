@@ -272,7 +272,7 @@ function QualityBuckets({
         {quality.buckets.map((bucket) => (
           <div
             key={bucket.key}
-            className={cn("h-full transition-[width] duration-300", BUCKET_FILL[bucket.key])}
+            className={cn("h-full", BUCKET_FILL[bucket.key])}
             style={{ width: `${bucket.share}%` }}
           />
         ))}

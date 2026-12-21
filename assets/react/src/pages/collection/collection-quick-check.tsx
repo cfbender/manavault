@@ -190,10 +190,10 @@ export function CollectionQuickCheck({
             </label>
           )}
 
-          <label className="inline-flex min-h-9 cursor-pointer items-center gap-2 text-sm">
+          <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-sm">
             <input
               type="checkbox"
-              className="checkbox checkbox-sm"
+              className="checkbox h-6 w-6"
               checked={includeConsidering}
               onChange={(event) => setIncludeConsidering(event.target.checked)}
             />

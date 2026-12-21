@@ -235,6 +235,7 @@ function HeaderBrand() {
       <span
         className="app-header-brand__title pointer-events-none absolute left-10 max-w-[min(28rem,60vw)] truncate whitespace-nowrap text-xl font-black tracking-normal sm:text-2xl"
         aria-hidden="true"
+        title={title || undefined}
       >
         {title}
       </span>

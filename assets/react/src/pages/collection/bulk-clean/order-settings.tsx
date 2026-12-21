@@ -52,10 +52,10 @@ export function OrderSettings({
             })
           }
           renderLabel={(key) => (
-            <label className="flex flex-1 cursor-pointer items-center gap-2">
+            <label className="flex min-h-10 flex-1 cursor-pointer items-center gap-2">
               <input
                 type="checkbox"
-                className="checkbox checkbox-sm checkbox-primary"
+                className="checkbox checkbox-primary h-6 w-6"
                 checked={enabled(key)}
                 onChange={(event) =>
                   onChange({

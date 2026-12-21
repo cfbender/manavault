@@ -165,10 +165,10 @@ export function EDHRecDialog({
                 })}
               </div>
 
-              <label className="label cursor-pointer justify-start gap-2 rounded-btn border border-base-300 px-3 py-2">
+              <label className="label min-h-10 cursor-pointer justify-start gap-2 rounded-btn border border-base-300 px-3 py-2 text-base-content">
                 <input
                   type="checkbox"
-                  className="checkbox checkbox-sm"
+                  className="checkbox h-6 w-6"
                   checked={excludeLands}
                   onChange={(event) => onExcludeLandsChange(event.target.checked)}
                 />

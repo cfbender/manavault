@@ -357,7 +357,7 @@ export function ImportDecklistDialog({
           <label className="flex items-start gap-3 rounded-box border border-warning/30 bg-warning/10 p-3 text-sm">
             <input
               type="checkbox"
-              className="checkbox checkbox-warning checkbox-sm mt-0.5"
+              className="checkbox checkbox-warning mt-0.5 h-6 w-6"
               checked={replaceExisting}
               onChange={(event) => setReplaceExisting(event.target.checked)}
             />

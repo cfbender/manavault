@@ -76,7 +76,7 @@ export function SetGridView({
                         to="/cards/$id"
                         params={{ id: printing.card.id }}
                         viewTransition
-                        className="rounded-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
+                        className="inline-flex min-h-6 items-center rounded-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
                       >
                         {name}
                       </Link>
@@ -84,6 +84,7 @@ export function SetGridView({
                       name
                     )
                   }
+                  overlayName={name}
                   primaryActionLabel={`View ${name} up close`}
                   primaryActionRole="button"
                   onSelect={() => onOpen(printing)}
