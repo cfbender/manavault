@@ -121,7 +121,7 @@ export function CollectionQuickCheck({
             Check a deck against your collection
           </h2>
           <p className="mt-1 max-w-3xl text-sm text-base-content/70">
-            See what is ready to pull, tied up in another deck, or still needs buying—without
+            See what is ready to pull, tied up in another deck, or still needs buying without
             creating a deck.
           </p>
         </div>
@@ -275,8 +275,8 @@ function CollectionCheckLoading() {
       <div className="grid gap-px overflow-hidden rounded-box border border-base-300 bg-base-300 sm:grid-cols-5">
         {Array.from({ length: 5 }, (_, index) => (
           <div key={index} className="space-y-2 bg-base-100 p-4">
-            <div className="h-3 w-20 animate-pulse rounded bg-base-300" />
-            <div className="h-6 w-14 animate-pulse rounded bg-base-300" />
+            <div className="h-3 w-20 motion-safe:animate-pulse rounded bg-base-300" />
+            <div className="h-6 w-14 motion-safe:animate-pulse rounded bg-base-300" />
           </div>
         ))}
       </div>

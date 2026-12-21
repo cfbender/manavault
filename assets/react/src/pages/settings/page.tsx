@@ -308,7 +308,6 @@ export function SettingsPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-8 px-4 sm:px-6 lg:px-8">
       <PageHeader
-        eyebrow="Settings"
         title="Settings"
         description="Manage appearance, AI analysis, collection workflows, backups, and local catalog maintenance."
       />

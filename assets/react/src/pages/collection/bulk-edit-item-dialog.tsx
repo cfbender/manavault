@@ -169,6 +169,7 @@ export function BulkEditCollectionItemsDialog({
               </span>
             </label>
             <Input
+              aria-label="Purchase price"
               className="h-9 min-h-9"
               inputMode="decimal"
               value={purchasePrice}

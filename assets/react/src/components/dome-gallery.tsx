@@ -65,6 +65,7 @@ type DomeGalleryItem = GalleryCard & {
   y: number
   sizeX: number
   sizeY: number
+  isDuplicate: boolean
   slotKey: string
 }
 
@@ -142,11 +143,16 @@ function buildItems(pool: readonly GalleryCard[], segmentCount: number): DomeGal
     }
   }
 
-  return coords.map((coord, index) => ({
-    ...coord,
-    ...usedCards[index],
-    slotKey: `${coord.x},${coord.y},${usedCards[index].id},${index}`,
-  }))
+  return coords.map((coord, index) => {
+    const card = usedCards[index]
+    const seenEarlier = usedCards.slice(0, index).some((candidate) => candidate.id === card.id)
+    return {
+      ...coord,
+      ...card,
+      isDuplicate: seenEarlier,
+      slotKey: `${coord.x},${coord.y},${card.id},${index}`,
+    }
+  })
 }
 
 function getEventPoint(event: Event) {
@@ -466,6 +472,8 @@ export function DomeGallery({
                 <button
                   className="dome-gallery-item__image"
                   type="button"
+                  aria-hidden={item.isDuplicate || undefined}
+                  tabIndex={item.isDuplicate ? -1 : undefined}
                   aria-label={`Open ${item.alt || item.name}`}
                   onClick={() => {
                     if (movedRef.current) return
@@ -474,7 +482,12 @@ export function DomeGallery({
                     openCard(item)
                   }}
                 >
-                  <img src={item.cropUrl} draggable={false} alt={item.alt} loading="lazy" />
+                  <img
+                    src={item.cropUrl}
+                    draggable={false}
+                    alt={item.isDuplicate ? "" : item.alt}
+                    loading="lazy"
+                  />
                 </button>
               </div>
             ))}

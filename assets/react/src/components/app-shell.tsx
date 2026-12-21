@@ -115,19 +115,19 @@ export function AppShell() {
             (isShareRoute || isPlaytestRoute || isScanRoute) && "hidden",
           )}
         >
-          <div className="navbar min-h-16 px-0">
+          <div className="navbar min-h-16 gap-3 px-0">
             <HeaderBrand />
 
-            <nav className="ml-auto hidden items-center gap-1 lg:flex">
+            <nav className="app-header-nav ml-auto min-w-0 items-center gap-1">
               {navItems.map((item) => (
                 <Link
                   key={item.to}
                   to={item.to}
                   reloadDocument={isolatedDocumentNavigation(pathname, item.to)}
                   className={cn(
-                    "rounded-full px-3.5 py-2 text-sm font-bold leading-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35",
+                    "whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-bold leading-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
                     navItemActive(pathname, item.to)
-                      ? "bg-[color-mix(in_oklch,var(--color-primary),var(--color-base-100)_18%)] text-primary-content"
+                      ? "bg-primary text-primary-content dark:bg-[color-mix(in_oklch,var(--color-primary),var(--color-base-100)_22%)]"
                       : "text-base-content hover:text-primary",
                   )}
                 >
@@ -136,11 +136,11 @@ export function AppShell() {
               ))}
             </nav>
 
-            <div className="ml-2 hidden lg:block">
+            <div className="app-header-theme ml-2 shrink-0">
               <ThemeToggle />
             </div>
 
-            <div className="ml-auto lg:hidden">
+            <div className="app-header-mobile ml-auto shrink-0">
               <Popover open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
                 <PopoverTrigger asChild>
                   <button
@@ -222,7 +222,7 @@ function HeaderBrand() {
 
   return (
     <div
-      className="app-header-brand relative flex min-w-0 items-center"
+      className="app-header-brand relative flex shrink-0 items-center"
       data-show-title={showTitle || undefined}
     >
       <Link
@@ -369,7 +369,7 @@ export function ActionCard({
   return (
     <Link
       to={to}
-      className="card group h-full border border-base-300 bg-base-100 shadow-sm transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl"
+      className="card group h-full border border-base-300 bg-base-100 shadow-sm transition-[transform,border-color,box-shadow] hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl focus-visible:border-primary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
     >
       <div className="card-body min-h-64 justify-between p-6">
         <div className="flex items-start justify-between gap-4">

@@ -56,7 +56,6 @@ export function CollectionPageHeader({
     <>
       <PageHeader
         title="Collection"
-        eyebrow="ManaVault Inventory"
         description="Your boxes, binders, lists, and owned printings."
         bottomActions={
           <CollectionHeaderActions

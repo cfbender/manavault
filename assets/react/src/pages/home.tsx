@@ -1,7 +1,7 @@
 import { useQuery } from "@apollo/client/react"
 import { useNavigate } from "@tanstack/react-router"
 import { motion } from "motion/react"
-import { Boxes, Layers, MapPin, Search } from "lucide-react"
+import { Boxes, Layers, Search } from "lucide-react"
 import type { FormEvent } from "react"
 import { lazy, Suspense, useEffect, useState } from "react"
 import { ActionCard } from "../components/app-shell"
@@ -129,11 +129,11 @@ export function HomePage() {
         </form>
       </motion.section>
 
-      <div className="relative z-10 grid gap-5 md:grid-cols-3">
+      <div className="relative z-10 grid gap-5 sm:grid-cols-2">
         <ActionCard
           to="/collection"
           icon={<Boxes className="h-12 w-12 text-accent" />}
-          badge={`${value(summary?.collectionCount)} cards`}
+          badge={`${value(summary?.collectionCount)} cards · ${value(summary?.locationCount)} locations`}
           title="Collection"
           description="Browse boxes, binders, lists, and unfiled cards."
         />
@@ -144,14 +144,6 @@ export function HomePage() {
           badgeTone="accent"
           title="Decks"
           description="Create decks, import lists, and organize zones."
-        />
-        <ActionCard
-          to="/collection"
-          icon={<MapPin className="h-12 w-12 text-secondary" />}
-          badge={`${value(summary?.locationCount)} locations`}
-          badgeTone="secondary"
-          title="Locations"
-          description="Jump to storage locations and collection import tools."
         />
       </div>
     </div>

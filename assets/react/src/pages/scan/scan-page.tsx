@@ -85,7 +85,7 @@ export function ScanPage() {
         <button
           type="button"
           onClick={session.wake}
-          className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-base-100 px-8 text-center focus-visible:outline-none"
+          className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-base-100 px-8 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
         >
           <span className="flex h-14 w-14 items-center justify-center rounded-box border-[1.5px] border-base-300 bg-base-200">
             <MoonStar className="h-7 w-7 text-base-content/70" aria-hidden="true" />

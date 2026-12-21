@@ -35,6 +35,7 @@ export function CardSearchForm({
       <div className="sm:col-span-2 min-[56rem]:col-span-1">
         <CardNameSearchField
           name="q"
+          aria-label="Search cards by name or Scryfall syntax"
           value={q}
           onValueChange={setQ}
           onClear={() => onSearch("")}

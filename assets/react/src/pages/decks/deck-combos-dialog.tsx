@@ -117,11 +117,11 @@ function ComboLoadingState() {
       {[0, 1].map((index) => (
         <div key={index} className="space-y-3 border-t border-base-300 pt-5 first:border-t-0">
           <div className="flex gap-3">
-            <div className="h-20 w-14 animate-pulse rounded-box bg-base-200" />
-            <div className="h-20 w-14 animate-pulse rounded-box bg-base-200" />
+            <div className="h-20 w-14 motion-safe:animate-pulse rounded-box bg-base-200" />
+            <div className="h-20 w-14 motion-safe:animate-pulse rounded-box bg-base-200" />
           </div>
-          <div className="h-5 w-64 max-w-full animate-pulse rounded bg-base-200" />
-          <div className="h-4 w-full animate-pulse rounded bg-base-200" />
+          <div className="h-5 w-64 max-w-full motion-safe:animate-pulse rounded bg-base-200" />
+          <div className="h-4 w-full motion-safe:animate-pulse rounded bg-base-200" />
         </div>
       ))}
     </div>

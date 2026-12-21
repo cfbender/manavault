@@ -389,7 +389,7 @@ function DeckDiffSummary({
 
       {!hasChanges ? (
         <p className="rounded-box border border-dashed border-base-300 bg-base-100 p-4 text-center text-sm text-base-content/60">
-          No differences — the lists match.
+          No differences. The lists match.
         </p>
       ) : null}
 

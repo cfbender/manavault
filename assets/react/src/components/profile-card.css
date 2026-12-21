@@ -338,14 +338,15 @@
   font-weight: 600;
   color: color-mix(in oklch, var(--color-primary-content), transparent 10%);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease;
   backdrop-filter: blur(10px);
 }
 
 .pc-contact-btn:hover {
   border-color: color-mix(in oklch, var(--color-primary-content), transparent 60%);
   transform: translateY(-1px);
-  transition: all 0.2s ease;
 }
 
 .pc-content:not(.pc-avatar-content) {

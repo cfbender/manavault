@@ -115,6 +115,7 @@ export function CollectionFilterModal({
 
             <FilterSection label="Name" syntax='name:"Black Lotus"'>
               <Input
+                aria-label="Card name"
                 value={draft.name}
                 onChange={(event) => update("name", event.target.value)}
                 placeholder="Card name"
@@ -259,6 +260,7 @@ export function CollectionFilterModal({
 
                 <FilterSection label="Oracle text" syntax="oracle:draw">
                   <Input
+                    aria-label="Oracle text"
                     value={draft.oracle}
                     onChange={(event) => update("oracle", event.target.value)}
                     placeholder="Rules text"
@@ -277,6 +279,7 @@ export function CollectionFilterModal({
                 <FilterSection label="Mana value" syntax="mv>=3">
                   <ComparisonFilterControl
                     inputMode="decimal"
+                    label="Mana value"
                     operator={draft.manaValueOperator}
                     value={draft.manaValue}
                     onOperatorChange={(operator) => update("manaValueOperator", operator)}
@@ -295,12 +298,14 @@ export function CollectionFilterModal({
                   <div className="grid gap-3 sm:grid-cols-2">
                     <ComparisonFilterControl
                       inputMode="numeric"
+                      label="Collector number"
                       operator={draft.collectorOperator}
                       value={draft.collectorNumber}
                       onOperatorChange={(operator) => update("collectorOperator", operator)}
                       onValueChange={(value) => update("collectorNumber", value)}
                     />
                     <Input
+                      aria-label="Language"
                       value={draft.language}
                       onChange={(event) => update("language", event.target.value)}
                       placeholder="Language"
@@ -311,6 +316,7 @@ export function CollectionFilterModal({
                 <FilterSection label="USD price" syntax="usd<10">
                   <ComparisonFilterControl
                     inputMode="decimal"
+                    label="USD price"
                     operator={draft.priceOperator}
                     value={draft.priceUsd}
                     onOperatorChange={(operator) => update("priceOperator", operator)}
@@ -322,6 +328,7 @@ export function CollectionFilterModal({
                   <div className="grid gap-3 sm:grid-cols-2">
                     <ComparisonFilterControl
                       className="sm:col-span-2"
+                      label="Release date"
                       operator={draft.dateOperator}
                       type="date"
                       value={draft.releasedDate}
@@ -330,6 +337,7 @@ export function CollectionFilterModal({
                     />
                     <ComparisonFilterControl
                       inputMode="numeric"
+                      label="Release year"
                       operator={draft.yearOperator}
                       value={draft.releasedYear}
                       onOperatorChange={(operator) => update("yearOperator", operator)}
@@ -432,6 +440,7 @@ function TypeCombobox({
   return (
     <div ref={rootRef} className="relative">
       <Input
+        aria-label="Card type"
         value={value}
         onChange={(event) => {
           onValueChange(event.target.value)
@@ -469,6 +478,7 @@ function TypeCombobox({
 function ComparisonFilterControl({
   className,
   inputMode,
+  label = "Filter value",
   onOperatorChange,
   onValueChange,
   operator,
@@ -478,6 +488,7 @@ function ComparisonFilterControl({
 }: {
   className?: string
   inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"]
+  label?: string
   onOperatorChange: (operator: ComparisonOperator) => void
   onValueChange: (value: string) => void
   operator: ComparisonOperator
@@ -491,7 +502,7 @@ function ComparisonFilterControl({
         value={operator}
         onValueChange={(value) => onOperatorChange(value as ComparisonOperator)}
       >
-        <SelectTrigger aria-label="Comparison">
+        <SelectTrigger aria-label={`${label} comparison`}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -503,6 +514,7 @@ function ComparisonFilterControl({
         </SelectContent>
       </Select>
       <Input
+        aria-label={label}
         inputMode={inputMode}
         type={type}
         value={value}
@@ -629,7 +641,7 @@ function ColorFilterControl({
               aria-pressed={active}
               title={color.label}
               className={cn(
-                "grid h-9 w-9 place-items-center rounded-full border bg-transparent p-0.5 shadow-sm transition-all",
+                "grid h-9 w-9 place-items-center rounded-full border bg-transparent p-0.5 shadow-sm transition-[transform,opacity,border-color,box-shadow]",
                 active
                   ? "scale-105 border-accent ring-2 ring-accent/60"
                   : "border-transparent opacity-60 hover:opacity-95",

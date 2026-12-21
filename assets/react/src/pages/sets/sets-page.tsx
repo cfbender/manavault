@@ -146,7 +146,6 @@ export function SetsPage({ categories, ownedOnly, query, sort }: SetsPageProps) 
   return (
     <>
       <PageHeader
-        eyebrow="ManaVault Catalog"
         title="Sets"
         description="Every set in the local Scryfall catalog. Open one to flip through its cards, section by section."
         actions={

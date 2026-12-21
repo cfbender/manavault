@@ -46,6 +46,7 @@ export function CollectionItemsView({
         <div className="sm:col-span-2 min-[56rem]:col-span-1">
           <CardNameSearchField
             name="q"
+            aria-label="Filter collection cards"
             value={filters.searchDraft}
             onValueChange={filters.updateSearchDraft}
             onClear={filters.clearSearch}

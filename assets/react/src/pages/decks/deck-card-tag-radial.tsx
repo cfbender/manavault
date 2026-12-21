@@ -187,7 +187,7 @@ export const DeckCardTagRadial = forwardRef<
       <div className="absolute left-1/2 top-1/2 z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-2">
         {tags.length === 0 ? (
           <p className="pointer-events-none max-w-[7rem] px-2 text-center text-[0.7rem] leading-snug text-base-content/70">
-            No tags yet — add one in the sidebar
+            No tags yet. Add one in the sidebar.
           </p>
         ) : null}
         <button

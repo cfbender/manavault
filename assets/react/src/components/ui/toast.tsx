@@ -1,5 +1,5 @@
 import * as ToastPrimitive from "@radix-ui/react-toast"
-import { CircleAlert, Check, Info, Sparkles, X } from "lucide-react"
+import { CircleAlert, Check, Info, LoaderCircle, X } from "lucide-react"
 import {
   createContext,
   useCallback,
@@ -139,7 +139,7 @@ export function Toast({
   tone?: ToastTone
 }) {
   const ToastIcon = loading
-    ? Sparkles
+    ? LoaderCircle
     : tone === "success"
       ? Check
       : tone === "error"
@@ -165,7 +165,10 @@ export function Toast({
     >
       <div className="min-w-0 flex-1">
         <div className="flex items-start gap-2">
-          <ToastIcon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <ToastIcon
+            className={cn("mt-0.5 h-4 w-4 shrink-0", loading && "motion-safe:animate-spin")}
+            aria-hidden="true"
+          />
           <ToastPrimitive.Description>{message}</ToastPrimitive.Description>
         </div>
         {loading ? (

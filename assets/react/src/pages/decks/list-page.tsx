@@ -29,12 +29,14 @@ import { DecksDocument, DeleteDeckDocument } from "./deck-list-documents"
 
 function DeckGalleryHeader({
   canPickDeck,
+  showNewDeckButton = true,
   onAnalyzeDeck,
   onImportPrecon,
   onNewDeck,
   onPickDeck,
 }: {
   canPickDeck: boolean
+  showNewDeckButton?: boolean
   onAnalyzeDeck: () => void
   onImportPrecon: () => void
   onNewDeck: () => void
@@ -48,39 +50,45 @@ function DeckGalleryHeader({
           Browse your deck gallery, then open a list to tune exact printings and card allocations.
         </p>
       </div>
-      <div className="flex w-full flex-wrap gap-2 sm:w-auto xl:justify-end">
+      <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap xl:justify-end">
         <Button
           type="button"
           variant="outline"
-          className="min-w-36 flex-1 sm:flex-none"
+          className="h-auto min-h-10 whitespace-nowrap py-2 sm:min-w-36"
           onClick={onAnalyzeDeck}
         >
-          <Sparkles className="h-4 w-4" />
+          <Sparkles className="h-4 w-4 shrink-0" />
           Analyze list
         </Button>
         <Button
           type="button"
           variant="outline"
-          className="min-w-36 flex-1 sm:flex-none"
+          className="h-auto min-h-10 whitespace-nowrap py-2 disabled:border-base-content/25 disabled:bg-base-200/70 disabled:text-base-content/65 disabled:opacity-100 sm:min-w-36"
           disabled={!canPickDeck}
           onClick={onPickDeck}
         >
-          <Dices className="h-4 w-4" />
+          <Dices className="h-4 w-4 shrink-0" />
           Pick a deck
         </Button>
         <Button
           type="button"
           variant="outline"
-          className="min-w-36 flex-1 sm:flex-none"
+          className="h-auto min-h-10 whitespace-nowrap py-2 sm:min-w-36"
           onClick={onImportPrecon}
         >
-          <PackageOpen className="h-4 w-4" />
+          <PackageOpen className="h-4 w-4 shrink-0" />
           Import precon
         </Button>
-        <Button type="button" className="min-w-36 flex-1 sm:flex-none" onClick={onNewDeck}>
-          <Plus className="h-4 w-4" />
-          New deck
-        </Button>
+        {showNewDeckButton ? (
+          <Button
+            type="button"
+            className="h-auto min-h-10 whitespace-nowrap py-2 sm:min-w-36"
+            onClick={onNewDeck}
+          >
+            <Plus className="h-4 w-4 shrink-0" />
+            New deck
+          </Button>
+        ) : null}
       </div>
     </header>
   )
@@ -401,6 +409,9 @@ export function DecksPage() {
     <div className="mx-auto max-w-[max(94.5rem,90%)]">
       <DeckGalleryHeader
         canPickDeck={activeDecks.length > 0}
+        showNewDeckButton={
+          isInitialLoading || Boolean(decksError && !data) || deckGroups.length > 0
+        }
         onAnalyzeDeck={() => setIsDeckAnalysisOpen(true)}
         onImportPrecon={() => setIsPreconImportOpen(true)}
         onNewDeck={() => setIsNewDeckOpen(true)}

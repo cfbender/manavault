@@ -64,7 +64,7 @@ export function CollectionHeaderActions({
 
   return (
     <div
-      className="grid w-full grid-cols-7 gap-1 sm:flex sm:items-center sm:justify-end sm:gap-2"
+      className="grid w-full grid-cols-4 gap-1.5 sm:flex sm:items-center sm:justify-end sm:gap-2"
       onPointerLeave={() => setHovered(null)}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHovered(null)
@@ -72,7 +72,13 @@ export function CollectionHeaderActions({
     >
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <ActionButton icon={Plus} label="Add" variant="default" {...actionProps("add")} />
+          <ActionButton
+            icon={Plus}
+            label="Add"
+            variant="default"
+            className="max-sm:col-span-2"
+            {...actionProps("add")}
+          />
         </DropdownMenuTrigger>
         <DropdownMenuContent>
           <DropdownMenuItem onSelect={onAddItem}>
@@ -160,9 +166,7 @@ function ActionButton({
       <span className="grid size-[calc(var(--size)-2px)] shrink-0 place-items-center">
         <Icon className="h-4 w-4" />
       </span>
-      <span className="text-[10px] leading-tight font-semibold tracking-tight sm:hidden">
-        {caption}
-      </span>
+      <span className="text-xs leading-tight font-semibold sm:hidden">{caption}</span>
       <span
         className={cn(
           "grid max-sm:hidden transition-[grid-template-columns,padding,opacity] duration-200 ease-out motion-reduce:transition-none",

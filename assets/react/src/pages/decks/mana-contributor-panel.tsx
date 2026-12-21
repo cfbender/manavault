@@ -18,7 +18,7 @@ export function ManaContributorPanel({
 
   return (
     <aside
-      className="rounded-box border border-primary/20 bg-base-100 p-3 shadow-sm transition-all xl:sticky xl:top-4 xl:self-start"
+      className="rounded-box border border-primary/20 bg-base-100 p-3 shadow-sm transition-[border-color,box-shadow] xl:sticky xl:top-4 xl:self-start"
       aria-label={detail.title}
     >
       <div className="flex items-start justify-between gap-3">

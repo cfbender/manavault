@@ -212,7 +212,7 @@ html[data-theme-style="glass"] .select option {
   color: var(--color-base-content);
 }
 
-html[data-theme-style="glass"] :is(.btn-outline, .btn-ghost):hover {
+html[data-theme-style="glass"] :is(.btn-outline, .btn-ghost):is(:hover, :focus-visible) {
   background-color: var(--glass-surface-raised);
 }
 
@@ -435,9 +435,33 @@ html[data-theme-style="glass"] :is(.btn-outline, .btn-ghost):hover {
 }
 
 .app-shell-header {
+  container-type: inline-size;
   padding-top: var(--safe-top);
   padding-left: calc(1rem + var(--safe-left));
   padding-right: calc(1rem + var(--safe-right));
+}
+
+.app-header-nav,
+.app-header-theme {
+  display: none;
+}
+
+.app-header-mobile {
+  display: block;
+}
+
+@container (min-width: 60rem) {
+  .app-header-nav {
+    display: flex;
+  }
+
+  .app-header-theme {
+    display: block;
+  }
+
+  .app-header-mobile {
+    display: none;
+  }
 }
 
 .app-shell-main {

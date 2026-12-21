@@ -682,10 +682,10 @@ function PurchaseBasisQuickEdit({
 function CollectionValueDashboardSkeleton() {
   return (
     <div className="space-y-5" role="status" aria-label="Loading collection value">
-      <div className="h-80 animate-pulse rounded-box bg-base-200" />
+      <div className="h-80 motion-safe:animate-pulse rounded-box bg-base-200" />
       <div className="grid gap-5 xl:grid-cols-2">
-        <div className="h-96 animate-pulse rounded-box bg-base-200" />
-        <div className="h-96 animate-pulse rounded-box bg-base-200" />
+        <div className="h-96 motion-safe:animate-pulse rounded-box bg-base-200" />
+        <div className="h-96 motion-safe:animate-pulse rounded-box bg-base-200" />
       </div>
     </div>
   )

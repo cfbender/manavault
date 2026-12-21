@@ -156,7 +156,7 @@ function DeckCandidate({ deck }: { deck: RandomDeck }) {
 function DeckPickerSkeleton() {
   return (
     <div
-      className="min-h-52 animate-pulse rounded-box border border-base-300 bg-base-200"
+      className="min-h-52 motion-safe:animate-pulse rounded-box border border-base-300 bg-base-200"
       aria-label="Picking a deck"
       role="status"
     />

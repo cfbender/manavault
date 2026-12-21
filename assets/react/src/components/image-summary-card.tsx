@@ -26,7 +26,7 @@ export function ImageSummaryCard({
   return (
     <Card
       className={cn(
-        "group relative min-h-52 overflow-visible transition-all",
+        "group relative min-h-52 overflow-visible transition-[transform,opacity,box-shadow]",
         interactive &&
           "hover:-translate-y-0.5 hover:border-primary/40 hover:bg-base-100 hover:shadow-xl",
       )}

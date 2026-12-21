@@ -244,7 +244,7 @@ function MatchResults({ result, role }: { result: TradeMatchResult; role: ListRo
       {role === "wants" ? (
         <section className="space-y-3">
           <h3 className="text-xs font-black uppercase tracking-[0.18em] text-accent">
-            You have — they want
+            You have, they want
           </h3>
           {result.binderMatches.length ? (
             <ul className="divide-y divide-base-300 rounded-box border border-base-300 bg-base-100">
@@ -259,7 +259,7 @@ function MatchResults({ result, role }: { result: TradeMatchResult; role: ListRo
       ) : (
         <section className="space-y-3">
           <h3 className="text-xs font-black uppercase tracking-[0.18em] text-accent">
-            They have — you want
+            They have, you want
           </h3>
           {result.wantMatches.length ? (
             <ul className="divide-y divide-base-300 rounded-box border border-base-300 bg-base-100">

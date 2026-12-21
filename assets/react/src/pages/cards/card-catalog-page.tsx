@@ -31,7 +31,6 @@ export function CardCatalogPage({
   return (
     <>
       <PageHeader
-        eyebrow="ManaVault Catalog"
         title="Card search"
         description="Search the local Scryfall catalog and add exact printings to your collection."
         actions={
