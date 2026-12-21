@@ -176,23 +176,23 @@ export function BinderTab() {
               </span>
             ) : null}
           </Button>
-          <label className="label cursor-pointer justify-start gap-2 rounded-btn border border-base-300 px-3 py-2">
+          <label className="label min-h-10 cursor-pointer justify-start gap-2 rounded-btn border border-base-300 px-3 py-2 text-base-content">
             <input
               type="checkbox"
-              className="checkbox checkbox-sm checkbox-primary"
+              className="checkbox checkbox-primary h-6 w-6"
               checked={forTradeOnly}
               onChange={(event) => setForTradeOnly(event.target.checked)}
             />
-            <span className="label-text text-sm">Only for trade</span>
+            <span className="label-text text-sm text-base-content">Only for trade</span>
           </label>
-          <label className="label cursor-pointer justify-start gap-2 rounded-btn border border-base-300 px-3 py-2">
+          <label className="label min-h-10 cursor-pointer justify-start gap-2 rounded-btn border border-base-300 px-3 py-2 text-base-content">
             <input
               type="checkbox"
-              className="checkbox checkbox-sm checkbox-primary"
+              className="checkbox checkbox-primary h-6 w-6"
               checked={includeAllocated}
               onChange={(event) => setIncludeAllocated(event.target.checked)}
             />
-            <span className="label-text text-sm">Include deck cards</span>
+            <span className="label-text text-sm text-base-content">Include deck cards</span>
           </label>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3">

@@ -185,11 +185,11 @@ function DefaultDeckTagRowView({
               <button
                 key={swatch}
                 type="button"
-                aria-label={`Use color ${swatch}`}
+                aria-label={`Use color ${swatch} for ${row.name || "tag"}`}
                 aria-pressed={row.color === swatch}
                 disabled={isSaving}
                 className={cn(
-                  "h-6 w-6 rounded-full border-2 transition-transform",
+                  "h-6 w-6 rounded-full border-2 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1",
                   row.color === swatch
                     ? "scale-110 border-base-content"
                     : "border-transparent opacity-80 hover:opacity-100",

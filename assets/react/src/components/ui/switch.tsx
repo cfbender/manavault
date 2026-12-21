@@ -15,7 +15,11 @@ export function Switch({
 }) {
   return (
     <SwitchPrimitive.Root
-      className={cn("toggle toggle-primary", size === "sm" && "toggle-sm", className)}
+      className={cn(
+        "toggle toggle-primary",
+        size === "default" ? "min-h-6 min-w-11" : "toggle-sm",
+        className,
+      )}
       {...props}
     />
   )

@@ -1,7 +1,7 @@
 import { markCardPageSource } from "../../lib/card-page-morph"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { Library } from "lucide-react"
-import { useState } from "react"
+import { useCallback, useState } from "react"
 import { PageHeader } from "../../components/app-shell"
 import { EmptyState } from "../../components/card-image"
 import { Button } from "../../components/ui/button"
@@ -27,6 +27,18 @@ export function CardCatalogPage({
   const [deckTarget, setDeckTarget] = useState<CardDeckTarget | null>(null)
   const navigate = useNavigate({ from: "/cards/" })
   const search = useCardSearch({ query, filterSearch, sort })
+  const handleSelectCard = useCallback(
+    (id: string) => {
+      markCardPageSource(id)
+      void navigate({
+        to: "/cards/$id",
+        params: { id },
+        search: search.resultSearchParams,
+        viewTransition: true,
+      })
+    },
+    [navigate, search.resultSearchParams],
+  )
 
   return (
     <>
@@ -69,15 +81,7 @@ export function CardCatalogPage({
           <CardResultsGrid
             cards={search.cards}
             onAddToDeck={setDeckTarget}
-            onSelectCard={(id) => {
-              markCardPageSource(id)
-              void navigate({
-                to: "/cards/$id",
-                params: { id },
-                search: search.resultSearchParams,
-                viewTransition: true,
-              })
-            }}
+            onSelectCard={handleSelectCard}
             searchParams={search.resultSearchParams}
           />
           {search.hasMoreResults ? (

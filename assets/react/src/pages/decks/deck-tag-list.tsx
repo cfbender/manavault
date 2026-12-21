@@ -306,10 +306,10 @@ function DeckTagEditor({
           <button
             key={swatch}
             type="button"
-            aria-label={`Use color ${swatch}`}
+            aria-label={`Use color ${swatch} for ${name.trim() || "tag"}`}
             aria-pressed={color === swatch}
             className={cn(
-              "h-6 w-6 rounded-full border-2 transition-transform",
+              "h-6 w-6 rounded-full border-2 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1",
               color === swatch
                 ? "scale-110 border-base-content"
                 : "border-transparent opacity-80 hover:opacity-100",
