@@ -17,6 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../components/ui/select"
+import { SegmentedControl, SegmentedControlItem } from "../../components/ui/toggle-group"
 import { useToast } from "../../components/ui/toast"
 import {
   buildCollectionFilterQuery,
@@ -144,6 +145,7 @@ export function CollectionFilterModal({
 
             <FilterSection label="Finish" syntax="is:foil">
               <SegmentedFilter
+                ariaLabel="Finish"
                 options={[
                   { value: "any", label: "Any" },
                   { value: "foil", label: "Foil" },
@@ -157,6 +159,7 @@ export function CollectionFilterModal({
 
             <FilterSection label="Allocation" syntax="is:allocated">
               <SegmentedFilter
+                ariaLabel="Allocation"
                 options={[
                   { value: "any", label: "Any" },
                   { value: "allocated", label: "In a deck" },
@@ -702,31 +705,28 @@ function RarityFilterControl({
 }
 
 function SegmentedFilter<T extends string>({
+  ariaLabel,
   onChange,
   options,
   value,
 }: {
+  ariaLabel: string
   onChange: (value: T) => void
   options: { value: T; label: string }[]
   value: T
 }) {
   return (
-    <div className="grid w-full overflow-hidden rounded-field border border-base-300 sm:inline-grid sm:w-auto sm:auto-cols-fr sm:grid-flow-col">
+    <SegmentedControl
+      aria-label={ariaLabel}
+      value={value}
+      onValueChange={(next) => onChange(next as T)}
+      className="grid w-full sm:inline-grid sm:w-auto sm:auto-cols-fr sm:grid-flow-col"
+    >
       {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          className={cn(
-            "min-h-11 border-base-300 px-4 py-2 text-sm font-bold transition-colors [&:not(:last-child)]:border-b sm:min-h-0 sm:[&:not(:last-child)]:border-b-0 sm:[&:not(:last-child)]:border-r",
-            value === option.value
-              ? "bg-primary text-primary-content"
-              : "bg-base-100 text-base-content/65 hover:bg-base-200",
-          )}
-          onClick={() => onChange(option.value)}
-        >
+        <SegmentedControlItem key={option.value} value={option.value}>
           {option.label}
-        </button>
+        </SegmentedControlItem>
       ))}
-    </div>
+    </SegmentedControl>
   )
 }

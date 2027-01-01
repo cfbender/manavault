@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "../../components/ui/select"
 import { Switch } from "../../components/ui/switch"
+import { SegmentedControl, SegmentedControlItem } from "../../components/ui/toggle-group"
 import { useMobileHoverReveal } from "../../lib/mobile-hover"
 import {
   Dialog,
@@ -126,32 +127,17 @@ export function BulkAllocationPullListDialog({
                     : "Prefer exact printings, then allow alternate collection copies."}
                 </p>
               </div>
-              <div className="join" role="group" aria-label="Printing match">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={mode === "exact" ? "default" : "outline"}
-                  className="join-item"
-                  aria-pressed={mode === "exact"}
-                  onClick={() => {
-                    if (mode !== "exact") onModeChange("exact")
-                  }}
-                >
-                  Exact printing
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={mode === "any" ? "default" : "outline"}
-                  className="join-item"
-                  aria-pressed={mode === "any"}
-                  onClick={() => {
-                    if (mode !== "any") onModeChange("any")
-                  }}
-                >
-                  Any printing
-                </Button>
-              </div>
+              <SegmentedControl
+                size="sm"
+                aria-label="Printing match"
+                value={mode}
+                onValueChange={(next) => {
+                  if (next !== mode) onModeChange(next as "exact" | "any")
+                }}
+              >
+                <SegmentedControlItem value="exact">Exact printing</SegmentedControlItem>
+                <SegmentedControlItem value="any">Any printing</SegmentedControlItem>
+              </SegmentedControl>
             </div>
           </div>
 

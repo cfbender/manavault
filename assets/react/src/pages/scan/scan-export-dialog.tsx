@@ -9,7 +9,7 @@ import {
   DialogTitle,
 } from "../../components/ui/dialog"
 import { Textarea } from "../../components/ui/textarea"
-import { ToggleGroup, ToggleGroupItem } from "../../components/ui/toggle-group"
+import { SegmentedControl, SegmentedControlItem } from "../../components/ui/toggle-group"
 import { copyTextToClipboard } from "../../lib/clipboard"
 import { downloadTextFile } from "../../lib/deck-export"
 import { scanListCsv, scanListFileName, scanListText, type ScanEntry } from "./scan-list"
@@ -60,25 +60,20 @@ export function ScanExportDialog({
         </DialogHeader>
 
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-5 py-4">
-          <ToggleGroup
-            type="single"
+          <SegmentedControl
             aria-label="Export format"
             value={format}
             onValueChange={(value) => {
               if (value === "txt" || value === "csv") setFormat(value)
             }}
-            className="grid grid-cols-2 gap-1 rounded-field border border-base-300 bg-base-100 p-1"
+            className="grid grid-cols-2"
           >
             {(["txt", "csv"] as const).map((value) => (
-              <ToggleGroupItem
-                key={value}
-                value={value}
-                className="min-h-11 rounded-field px-4 text-sm font-bold transition-colors hover:bg-base-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary data-[state=on]:bg-primary data-[state=on]:text-primary-content"
-              >
+              <SegmentedControlItem key={value} value={value}>
                 {FORMATS[value].label}
-              </ToggleGroupItem>
+              </SegmentedControlItem>
             ))}
-          </ToggleGroup>
+          </SegmentedControl>
           <p className="text-sm text-base-content/70">{FORMATS[format].hint}</p>
           <Textarea
             readOnly

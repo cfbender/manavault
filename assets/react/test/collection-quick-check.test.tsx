@@ -106,7 +106,7 @@ test("checks a pasted list and surfaces actionable availability, cost, and recov
   expect(screen.getByTestId("marketplaces").textContent).toBe("Black Lotus")
   expect(screen.queryByText("Plains")).toBeNull()
 
-  await user.click(screen.getByRole("button", { name: "Ready 1" }))
+  await user.click(screen.getByRole("radio", { name: "Ready 1" }))
   expect(screen.getByText("Plains")).not.toBeNull()
   expect(screen.getByText("Basic covered")).not.toBeNull()
 })
@@ -115,7 +115,7 @@ test("accepts a supported deck link and includes optional sideboard cards", asyn
   const user = userEvent.setup()
   render(<CollectionQuickCheck open onOpenChange={vi.fn()} />)
 
-  await user.click(screen.getByRole("button", { name: "Deck link" }))
+  await user.click(screen.getByRole("radio", { name: "Deck link" }))
   await user.type(screen.getByLabelText("Deck link"), "https://moxfield.com/decks/abcde")
   await user.click(
     screen.getByRole("checkbox", { name: "Include considering and sideboard cards" }),

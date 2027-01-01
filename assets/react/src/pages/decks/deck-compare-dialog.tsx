@@ -11,6 +11,7 @@ import {
 } from "../../components/ui/dialog"
 import { Input } from "../../components/ui/input"
 import { Textarea } from "../../components/ui/textarea"
+import { SegmentedControl, SegmentedControlItem } from "../../components/ui/toggle-group"
 import { useToast } from "../../components/ui/toast"
 import type { DeckDiffMutation } from "../../gql/graphql"
 import { refetchActiveQueries } from "../../lib/apollo"
@@ -99,24 +100,18 @@ export function DeckCompareDialog({
 
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-5">
           <form className="space-y-4" onSubmit={submit}>
-            <div className="inline-flex h-9 items-center gap-0.5 rounded-full border border-base-300 bg-base-100/60 p-0.5">
+            <SegmentedControl
+              size="sm"
+              aria-label="Decklist source"
+              value={mode}
+              onValueChange={(option) => setMode(option as SourceMode)}
+            >
               {(["url", "paste"] as const).map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  aria-pressed={mode === option}
-                  onClick={() => setMode(option)}
-                  className={cn(
-                    "h-8 rounded-full px-3 text-xs font-bold transition-colors",
-                    mode === option
-                      ? "bg-primary text-primary-content"
-                      : "text-base-content/70 hover:text-base-content",
-                  )}
-                >
+                <SegmentedControlItem key={option} value={option}>
                   {option === "url" ? "Deck link" : "Paste list"}
-                </button>
+                </SegmentedControlItem>
               ))}
-            </div>
+            </SegmentedControl>
 
             {mode === "url" ? (
               <label className="block space-y-2">

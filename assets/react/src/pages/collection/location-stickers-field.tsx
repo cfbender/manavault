@@ -2,7 +2,7 @@ import { useQuery } from "@apollo/client/react"
 import { X } from "lucide-react"
 import { useEffect, useState } from "react"
 import { Input } from "../../components/ui/input"
-import { ToggleGroup, ToggleGroupItem } from "../../components/ui/toggle-group"
+import { SegmentedControl, SegmentedControlItem } from "../../components/ui/toggle-group"
 import { cn, titleize } from "../../lib/utils"
 import { MODAL_SEARCH_DEBOUNCE_MS } from "./constants"
 import { useDebouncedValue } from "./form-helpers"
@@ -141,25 +141,20 @@ export function LocationStickersField({
         </span>
       </div>
 
-      <ToggleGroup
-        type="single"
+      <SegmentedControl
         aria-label="Sticker type"
         value={tab}
         onValueChange={(value) => {
           if (value === "mana" || value === "set" || value === "rarity") setTab(value)
         }}
-        className="grid grid-cols-3 gap-1 rounded-field border border-base-300 bg-base-100 p-1"
+        className="grid grid-cols-3"
       >
         {(["mana", "set", "rarity"] as const).map((value) => (
-          <ToggleGroupItem
-            key={value}
-            value={value}
-            className="min-h-11 rounded-field px-3 text-sm font-bold transition-colors hover:bg-base-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary data-[state=on]:bg-primary data-[state=on]:text-primary-content"
-          >
+          <SegmentedControlItem key={value} value={value} className="px-3">
             {value === "mana" ? "Card symbols" : titleize(value)}
-          </ToggleGroupItem>
+          </SegmentedControlItem>
         ))}
-      </ToggleGroup>
+      </SegmentedControl>
 
       {tab === "mana" ? (
         <div className="grid max-h-56 grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1 overflow-y-auto rounded-box border border-base-300 p-2">

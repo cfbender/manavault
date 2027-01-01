@@ -16,6 +16,7 @@ import { Badge } from "../../components/ui/badge"
 import { Button } from "../../components/ui/button"
 import { Input } from "../../components/ui/input"
 import { Textarea } from "../../components/ui/textarea"
+import { SegmentedControl, SegmentedControlItem } from "../../components/ui/toggle-group"
 import { useToast } from "../../components/ui/toast"
 import { cn, pluralize } from "../../lib/utils"
 import { BuylistMarketplaceActions } from "../decks/buylist-marketplace-actions"
@@ -139,24 +140,20 @@ export function CollectionQuickCheck({
 
       <form onSubmit={submit} className="grid gap-5 p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_auto]">
         <div className="min-w-0 space-y-3">
-          <div
-            className="inline-flex rounded-field border border-base-300 bg-base-200 p-1"
-            role="group"
+          <SegmentedControl
             aria-label="List source"
+            value={mode}
+            onValueChange={(value) => selectMode(value as "paste" | "url")}
           >
-            <SourceModeButton
-              active={mode === "paste"}
-              icon={Clipboard}
-              label="Paste list"
-              onClick={() => selectMode("paste")}
-            />
-            <SourceModeButton
-              active={mode === "url"}
-              icon={Link2}
-              label="Deck link"
-              onClick={() => selectMode("url")}
-            />
-          </div>
+            <SegmentedControlItem value="paste" className="px-3">
+              <Clipboard className="h-4 w-4" />
+              Paste list
+            </SegmentedControlItem>
+            <SegmentedControlItem value="url" className="px-3">
+              <Link2 className="h-4 w-4" />
+              Deck link
+            </SegmentedControlItem>
+          </SegmentedControl>
 
           {mode === "paste" ? (
             <label className="block space-y-2">
@@ -236,35 +233,6 @@ export function CollectionQuickCheck({
         />
       ) : null}
     </section>
-  )
-}
-
-function SourceModeButton({
-  active,
-  icon: Icon,
-  label,
-  onClick,
-}: {
-  active: boolean
-  icon: typeof Clipboard
-  label: string
-  onClick: () => void
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={cn(
-        "inline-flex h-9 items-center gap-2 rounded-field px-3 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
-        active
-          ? "bg-primary text-primary-content shadow-sm"
-          : "text-base-content/70 hover:text-base-content",
-      )}
-    >
-      <Icon className="h-4 w-4" />
-      {label}
-    </button>
   )
 }
 
@@ -386,26 +354,25 @@ function CollectionCheckResults({
       {result.cards.length ? (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
-            <div className="inline-flex rounded-field border border-base-300 bg-base-200 p-1">
-              <ResultFilterButton
-                active={filter === "all"}
-                count={result.cards.length}
-                label="All"
-                onClick={() => onFilterChange("all")}
-              />
-              <ResultFilterButton
-                active={filter === "ready"}
-                count={readyCardCount}
-                label="Ready"
-                onClick={() => onFilterChange("ready")}
-              />
-              <ResultFilterButton
-                active={filter === "source"}
-                count={sourceCardCount}
-                label="To source"
-                onClick={() => onFilterChange("source")}
-              />
-            </div>
+            <SegmentedControl
+              size="sm"
+              aria-label="Filter results"
+              value={filter}
+              onValueChange={(value) => onFilterChange(value as ResultFilter)}
+            >
+              {(
+                [
+                  { value: "all", label: "All", count: result.cards.length },
+                  { value: "ready", label: "Ready", count: readyCardCount },
+                  { value: "source", label: "To source", count: sourceCardCount },
+                ] as const
+              ).map(({ value, label, count }) => (
+                <SegmentedControlItem key={value} value={value} aria-label={`${label} ${count}`}>
+                  {label}
+                  <span className="font-mono opacity-80">{count}</span>
+                </SegmentedControlItem>
+              ))}
+            </SegmentedControl>
             <p className="text-xs text-base-content/70">Prices use the cheapest known printing.</p>
           </div>
 
@@ -471,38 +438,6 @@ function SummaryMetric({
         ) : null}
       </dd>
     </div>
-  )
-}
-
-function ResultFilterButton({
-  active,
-  count,
-  label,
-  onClick,
-}: {
-  active: boolean
-  count: number
-  label: string
-  onClick: () => void
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={`${label} ${count}`}
-      aria-pressed={active}
-      onClick={onClick}
-      className={cn(
-        "inline-flex h-8 items-center gap-1.5 rounded-field px-2.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
-        active
-          ? "bg-base-100 text-primary shadow-sm"
-          : "text-base-content/70 hover:text-base-content",
-      )}
-    >
-      {label}
-      <span className={cn("font-mono", active ? "text-primary" : "text-base-content/70")}>
-        {count}
-      </span>
-    </button>
   )
 }
 

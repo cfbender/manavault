@@ -110,7 +110,7 @@ export function SetCombobox({
   return (
     <div ref={rootRef} className="relative">
       <div
-        className="input input-bordered flex h-auto min-h-12 w-full flex-wrap items-center gap-1.5 bg-base-100 px-2 py-1.5 transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20"
+        className="input input-bordered flex h-auto min-h-[calc(var(--size-field,0.25rem)*10)] w-full flex-wrap items-center gap-1.5 bg-base-100 px-2 py-1.5 transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20"
         onClick={() => inputRef.current?.focus()}
       >
         {values.map((set) => (
