@@ -50,4 +50,25 @@ describe("SegmentedControl", () => {
     expect(onValueChange).toHaveBeenCalledTimes(1)
     expect(onValueChange).toHaveBeenCalledWith("b")
   })
+
+  test("scopes inactive hover classes to data-state=off for custom tone", () => {
+    render(
+      <SegmentedControl aria-label="Finish" tone="custom" value="nonfoil" onValueChange={vi.fn()}>
+        <SegmentedControlItem value="nonfoil" className="bg-base-content text-base-100">
+          Nonfoil
+        </SegmentedControlItem>
+        <SegmentedControlItem value="foil">Foil</SegmentedControlItem>
+      </SegmentedControl>,
+    )
+
+    const nonfoil = screen.getByRole("radio", { name: "Nonfoil" })
+    const classes = nonfoil.className.split(/\s+/)
+    expect(nonfoil.getAttribute("data-state")).toBe("on")
+    expect(classes).toContain("bg-base-content")
+    expect(classes).toContain("text-base-100")
+    expect(classes).toContain("data-[state=off]:hover:bg-base-200")
+    expect(classes).toContain("data-[state=off]:hover:text-base-content")
+    expect(classes).not.toContain("hover:bg-base-200")
+    expect(classes).not.toContain("hover:text-base-content")
+  })
 })

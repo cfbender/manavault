@@ -39,7 +39,7 @@ const segmentedControlVariants = cva(
 )
 
 const segmentedControlItemVariants = cva(
-  "segmented-control-item inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:pointer-events-none disabled:opacity-50",
+  "segmented-control-item inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:pointer-events-none disabled:opacity-50 data-[state=off]:hover:bg-base-200 data-[state=off]:hover:text-base-content",
   {
     variants: {
       size: {
@@ -49,12 +49,12 @@ const segmentedControlItemVariants = cva(
       },
       tone: {
         primary:
-          "text-base-content/70 hover:bg-base-200 hover:text-base-content data-[state=on]:bg-primary data-[state=on]:text-primary-content data-[state=on]:hover:bg-primary",
+          "text-base-content/70 data-[state=on]:bg-primary data-[state=on]:text-primary-content",
         neutral:
-          "text-base-content/65 hover:bg-base-200 hover:text-base-content data-[state=on]:bg-base-content data-[state=on]:text-base-100 data-[state=on]:hover:bg-base-content",
+          "text-base-content/65 data-[state=on]:bg-base-content data-[state=on]:text-base-100",
         accent:
-          "text-base-content/70 hover:bg-base-200 hover:text-base-content data-[state=on]:bg-accent data-[state=on]:text-accent-content data-[state=on]:hover:bg-accent",
-        custom: "text-base-content/65 hover:bg-base-200 hover:text-base-content",
+          "text-base-content/70 data-[state=on]:bg-accent data-[state=on]:text-accent-content",
+        custom: "data-[state=off]:text-base-content/65",
       },
     },
     defaultVariants: {
