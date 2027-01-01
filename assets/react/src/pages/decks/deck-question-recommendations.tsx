@@ -284,7 +284,7 @@ function RecommendationChoice({
   status?: string
 }) {
   return (
-    <label className="flex min-h-10 cursor-pointer items-center gap-3 rounded-btn px-2 py-2 hover:bg-base-200 has-[:disabled]:cursor-default has-[:disabled]:opacity-65">
+    <label className="flex min-h-10 cursor-pointer items-center gap-3 rounded-field px-2 py-2 hover:bg-base-200 has-[:disabled]:cursor-default has-[:disabled]:opacity-65">
       <input
         className="checkbox checkbox-primary h-6 w-6"
         type="checkbox"

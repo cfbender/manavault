@@ -116,7 +116,7 @@ export function SetCombobox({
         {values.map((set) => (
           <span
             key={set}
-            className="inline-flex items-center gap-1 rounded-btn border border-primary/40 bg-primary/10 py-0.5 pl-2 pr-1 font-mono text-xs font-bold uppercase text-primary"
+            className="inline-flex items-center gap-1 rounded-field border border-primary/40 bg-primary/10 py-0.5 pl-2 pr-1 font-mono text-xs font-bold uppercase text-primary"
           >
             {set}
             <button
@@ -162,7 +162,7 @@ export function SetCombobox({
               role="option"
               aria-selected={index === activeIndex}
               className={cn(
-                "block w-full rounded-btn px-3 py-2 text-left text-sm transition-colors",
+                "block w-full rounded-field px-3 py-2 text-left text-sm transition-colors",
                 index === activeIndex ? "bg-primary text-primary-content" : "hover:bg-base-200",
               )}
               onPointerDown={(event) => {

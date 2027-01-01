@@ -23,14 +23,14 @@ export function ZoneToggle({
       onValueChange={(zone) => {
         if (zone) onChange(zone as DeckZone)
       }}
-      className="flex flex-wrap gap-1 rounded-btn border border-base-300 bg-base-100 p-1"
+      className="flex flex-wrap gap-1 rounded-field border border-base-300 bg-base-100 p-1"
     >
       {zones.map((zone) => (
         <ToggleGroupItem
           key={zone}
           value={zone}
           className={cn(
-            "min-h-8 flex-1 rounded-btn px-2 text-xs font-black uppercase tracking-wide transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+            "min-h-8 flex-1 rounded-field px-2 text-xs font-black uppercase tracking-wide transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
             zone === value
               ? "bg-base-content text-base-100 shadow-inner"
               : "text-base-content/65 hover:bg-base-200 hover:text-base-content",

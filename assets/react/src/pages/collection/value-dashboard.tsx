@@ -94,7 +94,7 @@ const BASIS_COPY = {
 } as const
 
 const TOGGLE_ITEM_CLASS =
-  "min-h-11 rounded-btn px-4 text-sm font-bold transition-colors hover:bg-base-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary data-[state=on]:bg-primary data-[state=on]:text-primary-content sm:min-h-9"
+  "min-h-11 rounded-field px-4 text-sm font-bold transition-colors hover:bg-base-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary data-[state=on]:bg-primary data-[state=on]:text-primary-content sm:min-h-9"
 
 export function CollectionValueDashboard() {
   const [basis, setBasis] = useLocalStorageState<CollectionValueBasis>(
@@ -160,7 +160,7 @@ export function CollectionValueDashboard() {
           onValueChange={(value) => {
             if (value === "purchase" || value === "market") setBasis(value)
           }}
-          className="flex gap-1 rounded-btn border border-base-300 bg-base-100 p-1"
+          className="flex gap-1 rounded-field border border-base-300 bg-base-100 p-1"
         >
           {(["purchase", "market"] as const).map((value) => (
             <ToggleGroupItem key={value} value={value} className={TOGGLE_ITEM_CLASS}>
@@ -181,7 +181,7 @@ export function CollectionValueDashboard() {
           onValueChange={(value) => {
             if (value === "total" || value === "percent") setRanking(value)
           }}
-          className="flex gap-1 rounded-btn border border-base-300 bg-base-100 p-1"
+          className="flex gap-1 rounded-field border border-base-300 bg-base-100 p-1"
         >
           {(["total", "percent"] as const).map((value) => (
             <ToggleGroupItem key={value} value={value} className={TOGGLE_ITEM_CLASS}>

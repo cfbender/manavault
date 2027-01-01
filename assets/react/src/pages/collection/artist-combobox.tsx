@@ -105,7 +105,7 @@ export function ArtistCombobox({
               role="option"
               aria-selected={index === activeIndex}
               className={cn(
-                "block w-full rounded-btn px-3 py-2 text-left text-sm transition-colors",
+                "block w-full rounded-field px-3 py-2 text-left text-sm transition-colors",
                 index === activeIndex ? "bg-primary text-primary-content" : "hover:bg-base-200",
               )}
               onPointerDown={(event) => {

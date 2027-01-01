@@ -49,7 +49,7 @@ type DeckDetailReadinessProps = {
 
 function DeckReadinessMetric({ label, value }: { label: string; value: number | string }) {
   return (
-    <div className="rounded-btn bg-base-200/60 px-3 py-2">
+    <div className="rounded-field bg-base-200/60 px-3 py-2">
       <dt className="text-xs font-semibold text-base-content/60">{label}</dt>
       <dd className="mt-1 font-mono text-lg font-black leading-none text-base-content">{value}</dd>
     </div>
@@ -236,7 +236,7 @@ export function DeckDetailReadiness({
           {!readOnly ? (
             <>
               <div className="grid gap-2 sm:grid-cols-2">
-                <div className="rounded-btn border border-base-300 bg-base-100 p-2">
+                <div className="rounded-field border border-base-300 bg-base-100 p-2">
                   <Button
                     type="button"
                     variant="outline"
@@ -253,7 +253,7 @@ export function DeckDetailReadiness({
                   ) : null}
                 </div>
                 {canBulkAllocate ? (
-                  <div className="rounded-btn border border-base-300 bg-base-100 p-2">
+                  <div className="rounded-field border border-base-300 bg-base-100 p-2">
                     <Button
                       type="button"
                       variant="secondary"
@@ -269,7 +269,7 @@ export function DeckDetailReadiness({
                   </div>
                 ) : null}
                 {canEditDecklist ? (
-                  <div className="rounded-btn border border-base-300 bg-base-100 p-2">
+                  <div className="rounded-field border border-base-300 bg-base-100 p-2">
                     <Button
                       type="button"
                       variant="outline"

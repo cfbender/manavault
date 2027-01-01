@@ -52,7 +52,7 @@ export type SetPageProps = {
 const lastPositions = new Map<string, string>()
 
 const VIEW_ITEM_CLASS =
-  "flex min-h-10 items-center gap-2 rounded-btn px-3 text-sm font-bold transition-colors hover:bg-base-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary data-[state=on]:bg-primary data-[state=on]:text-primary-content dark:data-[state=on]:bg-[color-mix(in_oklch,var(--color-primary),var(--color-base-100)_22%)]"
+  "flex min-h-10 items-center gap-2 rounded-field px-3 text-sm font-bold transition-colors hover:bg-base-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary data-[state=on]:bg-primary data-[state=on]:text-primary-content dark:data-[state=on]:bg-[color-mix(in_oklch,var(--color-primary),var(--color-base-100)_22%)]"
 
 function formatReleased(value?: string | null) {
   if (!value) return null
@@ -407,7 +407,7 @@ function BackToSets() {
   return (
     <Link
       to="/cards/sets"
-      className="mb-3 inline-flex min-h-9 items-center gap-1.5 rounded-btn px-2 text-sm font-bold text-base-content/70 transition-colors hover:text-base-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+      className="mb-3 inline-flex min-h-9 items-center gap-1.5 rounded-field px-2 text-sm font-bold text-base-content/70 transition-colors hover:text-base-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
     >
       <ArrowLeft className="h-4 w-4" />
       All sets

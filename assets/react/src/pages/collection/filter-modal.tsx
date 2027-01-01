@@ -462,7 +462,7 @@ function TypeCombobox({
               key={option}
               type="button"
               role="option"
-              className="block w-full rounded-btn px-3 py-2 text-left text-sm transition-colors hover:bg-base-200"
+              className="block w-full rounded-field px-3 py-2 text-left text-sm transition-colors hover:bg-base-200"
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => selectType(option)}
             >
@@ -711,7 +711,7 @@ function SegmentedFilter<T extends string>({
   value: T
 }) {
   return (
-    <div className="grid w-full overflow-hidden rounded-btn border border-base-300 sm:inline-grid sm:w-auto sm:auto-cols-fr sm:grid-flow-col">
+    <div className="grid w-full overflow-hidden rounded-field border border-base-300 sm:inline-grid sm:w-auto sm:auto-cols-fr sm:grid-flow-col">
       {options.map((option) => (
         <button
           key={option.value}

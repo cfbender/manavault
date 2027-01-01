@@ -113,7 +113,7 @@ export function CollectionQuickCheck({
       className="mb-7 overflow-hidden rounded-box border border-primary/25 bg-base-100 shadow-sm"
     >
       <div className="flex items-start gap-3 border-b border-base-300 bg-base-200/70 px-4 py-4 sm:px-5">
-        <div className="mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-btn bg-primary text-primary-content shadow-sm">
+        <div className="mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-field bg-primary text-primary-content shadow-sm">
           <ClipboardCheck className="h-5 w-5" />
         </div>
         <div className="min-w-0 flex-1">
@@ -140,7 +140,7 @@ export function CollectionQuickCheck({
       <form onSubmit={submit} className="grid gap-5 p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_auto]">
         <div className="min-w-0 space-y-3">
           <div
-            className="inline-flex rounded-btn border border-base-300 bg-base-200 p-1"
+            className="inline-flex rounded-field border border-base-300 bg-base-200 p-1"
             role="group"
             aria-label="List source"
           >
@@ -201,7 +201,7 @@ export function CollectionQuickCheck({
           </label>
 
           {formError ? (
-            <p role="alert" className="rounded-btn bg-error/10 px-3 py-2 text-sm text-error">
+            <p role="alert" className="rounded-field bg-error/10 px-3 py-2 text-sm text-error">
               {formError}
             </p>
           ) : null}
@@ -220,7 +220,7 @@ export function CollectionQuickCheck({
       </form>
 
       {errorMessage ? (
-        <div className="mx-4 mb-5 rounded-btn bg-error/10 px-4 py-3 text-sm text-error sm:mx-5">
+        <div className="mx-4 mb-5 rounded-field bg-error/10 px-4 py-3 text-sm text-error sm:mx-5">
           <p className="font-bold">This list could not be checked.</p>
           <p className="mt-1">{errorMessage}</p>
         </div>
@@ -256,7 +256,7 @@ function SourceModeButton({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "inline-flex h-9 items-center gap-2 rounded-btn px-3 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+        "inline-flex h-9 items-center gap-2 rounded-field px-3 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
         active
           ? "bg-primary text-primary-content shadow-sm"
           : "text-base-content/70 hover:text-base-content",
@@ -386,7 +386,7 @@ function CollectionCheckResults({
       {result.cards.length ? (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
-            <div className="inline-flex rounded-btn border border-base-300 bg-base-200 p-1">
+            <div className="inline-flex rounded-field border border-base-300 bg-base-200 p-1">
               <ResultFilterButton
                 active={filter === "all"}
                 count={result.cards.length}
@@ -492,7 +492,7 @@ function ResultFilterButton({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "inline-flex h-8 items-center gap-1.5 rounded-btn px-2.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+        "inline-flex h-8 items-center gap-1.5 rounded-field px-2.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
         active
           ? "bg-base-100 text-primary shadow-sm"
           : "text-base-content/70 hover:text-base-content",
@@ -515,7 +515,7 @@ function CollectionCheckRow({ card }: { card: CollectionCheckCard }) {
 
   return (
     <li className="grid grid-cols-[3rem_minmax(0,1fr)] gap-3 px-4 py-3 sm:grid-cols-[3rem_minmax(12rem,1fr)_minmax(13rem,auto)_minmax(8rem,auto)] sm:items-center sm:px-5">
-      <div className="h-[4.2rem] w-12 overflow-hidden rounded-btn bg-base-200">
+      <div className="h-[4.2rem] w-12 overflow-hidden rounded-field bg-base-200">
         {card.printing?.imageUrl ? (
           <img
             src={card.printing.imageUrl}

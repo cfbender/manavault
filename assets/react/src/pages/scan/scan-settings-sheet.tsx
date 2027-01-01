@@ -373,14 +373,14 @@ function ThreadsField({ value, onChange }: { value: number; onChange: (threads: 
         onValueChange={(option) => {
           if (option) onChange(Number(option))
         }}
-        className="flex flex-1 gap-1 rounded-btn border border-base-300 bg-base-100 p-1"
+        className="flex flex-1 gap-1 rounded-field border border-base-300 bg-base-100 p-1"
       >
         {THREAD_OPTIONS.map((option) => (
           <ToggleGroupItem
             key={option}
             value={String(option)}
             className={cn(
-              "min-h-8 flex-1 rounded-btn px-2 text-xs font-black uppercase tracking-wide transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+              "min-h-8 flex-1 rounded-field px-2 text-xs font-black uppercase tracking-wide transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
               option === value
                 ? "bg-primary text-primary-content"
                 : "text-base-content/65 hover:bg-base-200 hover:text-base-content",

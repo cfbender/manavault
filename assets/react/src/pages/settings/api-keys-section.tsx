@@ -111,7 +111,7 @@ export function ApiKeysSection() {
                 This is the only time ManaVault will show the full key. Store it securely.
               </p>
               <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-                <code className="min-w-0 flex-1 overflow-x-auto rounded-btn bg-base-100 px-3 py-2 font-mono text-sm">
+                <code className="min-w-0 flex-1 overflow-x-auto rounded-field bg-base-100 px-3 py-2 font-mono text-sm">
                   {createdToken}
                 </code>
                 <Button type="button" variant="outline" onClick={() => void copyToken()}>

@@ -128,13 +128,13 @@ export function AutoSortSummaryDialog({
                   onValueChange={(value) => {
                     if (value === "to" || value === "from") setGroupBy(value)
                   }}
-                  className="flex gap-1 rounded-btn border border-base-300 bg-base-100 p-1"
+                  className="flex gap-1 rounded-field border border-base-300 bg-base-100 p-1"
                 >
                   {(["to", "from"] as const).map((value) => (
                     <ToggleGroupItem
                       key={value}
                       value={value}
-                      className="min-h-11 rounded-btn px-4 text-sm font-bold transition-colors hover:bg-base-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary data-[state=on]:bg-primary data-[state=on]:text-primary-content"
+                      className="min-h-11 rounded-field px-4 text-sm font-bold transition-colors hover:bg-base-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary data-[state=on]:bg-primary data-[state=on]:text-primary-content"
                     >
                       {value === "to" ? "To" : "From"}
                     </ToggleGroupItem>

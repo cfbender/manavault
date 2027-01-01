@@ -85,14 +85,14 @@ export function CollectionFinishField({
           onValueChange={(option) => {
             if (option) onChange(collectionFinishValue(option))
           }}
-          className="flex gap-1 rounded-btn border border-base-300 bg-base-100 p-1"
+          className="flex gap-1 rounded-field border border-base-300 bg-base-100 p-1"
         >
           {finishOptions.map((option) => (
             <ToggleGroupItem
               key={option}
               value={option}
               className={cn(
-                "min-h-8 flex-1 rounded-btn px-2 text-xs font-black uppercase tracking-wide transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                "min-h-8 flex-1 rounded-field px-2 text-xs font-black uppercase tracking-wide transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                 option === value
                   ? collectionFinishToggleClass(option)
                   : "text-base-content/65 hover:bg-base-200 hover:text-base-content",

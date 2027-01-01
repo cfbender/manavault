@@ -148,13 +148,13 @@ export function LocationStickersField({
         onValueChange={(value) => {
           if (value === "mana" || value === "set" || value === "rarity") setTab(value)
         }}
-        className="grid grid-cols-3 gap-1 rounded-btn border border-base-300 bg-base-100 p-1"
+        className="grid grid-cols-3 gap-1 rounded-field border border-base-300 bg-base-100 p-1"
       >
         {(["mana", "set", "rarity"] as const).map((value) => (
           <ToggleGroupItem
             key={value}
             value={value}
-            className="min-h-11 rounded-btn px-3 text-sm font-bold transition-colors hover:bg-base-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary data-[state=on]:bg-primary data-[state=on]:text-primary-content"
+            className="min-h-11 rounded-field px-3 text-sm font-bold transition-colors hover:bg-base-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary data-[state=on]:bg-primary data-[state=on]:text-primary-content"
           >
             {value === "mana" ? "Card symbols" : titleize(value)}
           </ToggleGroupItem>
