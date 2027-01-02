@@ -8,6 +8,20 @@ See [docs/releasing.md](docs/releasing.md) for maintainer instructions.
 
 ---
 
+## [2.6.1] - 2027-01-02
+
+### Bug Fixes
+
+- **ci:** Pin impeccable to 4.13.14 ([`953fcd86`](../../commit/953fcd86902b9bd20363caf033ed004a24fbb70e))
+- **deps:** Bump golang from 1.27.4-alpine3.24 to 1.27.5-alpine3.24 (#199) ([`ea4f626e`](../../commit/ea4f626e844f7197bc508562080b4a712642c1e0))
+- **deps:** Bump softprops/action-gh-release from 3.0.5 to 3.0.6 (#198) ([`7e3df706`](../../commit/7e3df7062083b9ab25bd24b566ee073881c5f81e))
+- **deps:** Bump jdx/mise-action from 5.5.0 to 5.6.0 (#197) ([`def028c6`](../../commit/def028c630e753c12baecf6b0f8e707fe625a2e2))
+- **ui:** Improve focus rings, 200% zoom header, mobile controls, and a11y labels ([`f3132d18`](../../commit/f3132d18c8ad7319d67cb37060c6f96793b25556))
+- **ui:** Virtualize card search results and improve control targets ([`24ec0d74`](../../commit/24ec0d74ffcd78ba6c00c0198e00a5d3ef99d5d5))
+- **ui:** Remove layout animations, polish dome gallery, card tiles, and remaining targets ([`af9cb17b`](../../commit/af9cb17bf728eaa8ed3c85d6214a51aff0bfab6f))
+- **deps:** Bump softprops/action-gh-release from 3.0.6 to 3.1.1 (#203) ([`3fed2cc3`](../../commit/3fed2cc312fdfb732d8a746d167d38eef3725252))
+- **deps:** Bump jdx/mise-action from 5.6.0 to 5.7.1 (#202) ([`c665e697`](../../commit/c665e697f83f973e265abf6ef6e7e1448717789c))
+
 ## [2.6.0] - 2026-12-14
 
 ### Bug Fixes
