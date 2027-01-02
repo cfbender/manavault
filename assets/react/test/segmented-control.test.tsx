@@ -21,6 +21,22 @@ describe("SegmentedControl", () => {
     const alpha = screen.getByRole("radio", { name: "Alpha" })
     expect(alpha.className).toContain("segmented-control-item")
     expect(alpha.className).toContain("whitespace-nowrap")
+    expect(alpha.className).toContain("min-h-11")
+    expect(alpha.className).toContain("sm:min-h-[1.875rem]")
+    expect(alpha.className).toContain(
+      "dark:data-[state=on]:bg-[color-mix(in_oklch,var(--color-primary),var(--color-base-100)_22%)]",
+    )
+
+    rerender(
+      <SegmentedControl aria-label="View" size="sm" value="a" onValueChange={vi.fn()}>
+        <SegmentedControlItem value="a">Alpha</SegmentedControlItem>
+        <SegmentedControlItem value="b">Beta</SegmentedControlItem>
+      </SegmentedControl>,
+    )
+
+    const smAlpha = screen.getByRole("radio", { name: "Alpha" })
+    expect(smAlpha.className).toContain("min-h-11")
+    expect(smAlpha.className).toContain("sm:min-h-7")
 
     rerender(
       <SegmentedControl aria-label="View" size="xs" value="a" onValueChange={vi.fn()}>

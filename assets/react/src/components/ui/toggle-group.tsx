@@ -43,13 +43,13 @@ const segmentedControlItemVariants = cva(
   {
     variants: {
       size: {
-        md: "min-h-10 px-3.5 text-sm sm:min-h-[1.875rem]",
-        sm: "min-h-7 px-3 text-xs",
+        md: "min-h-11 px-3.5 text-sm sm:min-h-[1.875rem]",
+        sm: "min-h-11 px-3 text-xs sm:min-h-7",
         xs: "h-6 px-2.5 text-xs",
       },
       tone: {
         primary:
-          "text-base-content/70 data-[state=on]:bg-primary data-[state=on]:text-primary-content",
+          "text-base-content/70 data-[state=on]:bg-primary data-[state=on]:text-primary-content dark:data-[state=on]:bg-[color-mix(in_oklch,var(--color-primary),var(--color-base-100)_22%)]",
         neutral:
           "text-base-content/65 data-[state=on]:bg-base-content data-[state=on]:text-base-100",
         accent:

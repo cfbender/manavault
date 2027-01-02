@@ -720,10 +720,14 @@ function SegmentedFilter<T extends string>({
       aria-label={ariaLabel}
       value={value}
       onValueChange={(next) => onChange(next as T)}
-      className="grid w-full sm:inline-grid sm:w-auto sm:auto-cols-fr sm:grid-flow-col"
+      className="grid w-full max-sm:gap-0 max-sm:divide-y max-sm:divide-base-300/60 sm:inline-grid sm:w-auto sm:auto-cols-fr sm:grid-flow-col"
     >
       {options.map((option) => (
-        <SegmentedControlItem key={option.value} value={option.value}>
+        <SegmentedControlItem
+          key={option.value}
+          value={option.value}
+          className="max-sm:data-[state=on]:border-transparent"
+        >
           {option.label}
         </SegmentedControlItem>
       ))}
