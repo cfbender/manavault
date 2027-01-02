@@ -6,7 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../components/ui/select"
-import { ToggleGroup, ToggleGroupItem } from "../../components/ui/toggle-group"
+import { SegmentedControl, SegmentedControlItem } from "../../components/ui/toggle-group"
 import { cn, titleize } from "../../lib/utils"
 import { COLLECTION_FINISHES } from "./constants"
 import { collectionFinishValue } from "./form-helpers"
@@ -79,29 +79,26 @@ export function CollectionFinishField({
     <fieldset className="space-y-1.5">
       <legend className="text-xs font-black uppercase tracking-[0.18em] text-accent">Finish</legend>
       {finishOptions.length <= 3 ? (
-        <ToggleGroup
-          type="single"
+        <SegmentedControl
+          size="sm"
+          tone="custom"
           value={value}
-          onValueChange={(option) => {
-            if (option) onChange(collectionFinishValue(option))
-          }}
-          className="flex gap-1 rounded-btn border border-base-300 bg-base-100 p-1"
+          onValueChange={(option) => onChange(collectionFinishValue(option))}
+          className="flex w-full"
         >
           {finishOptions.map((option) => (
-            <ToggleGroupItem
+            <SegmentedControlItem
               key={option}
               value={option}
               className={cn(
-                "min-h-8 flex-1 rounded-btn px-2 text-xs font-black uppercase tracking-wide transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                option === value
-                  ? collectionFinishToggleClass(option)
-                  : "text-base-content/65 hover:bg-base-200 hover:text-base-content",
+                "flex-1 px-2 font-black uppercase tracking-wide",
+                option === value && collectionFinishToggleClass(option),
               )}
             >
               {titleize(option)}
-            </ToggleGroupItem>
+            </SegmentedControlItem>
           ))}
-        </ToggleGroup>
+        </SegmentedControl>
       ) : (
         <Select value={value} onValueChange={(option) => onChange(collectionFinishValue(option))}>
           <SelectTrigger aria-label="Finish" className="h-9 min-h-9">

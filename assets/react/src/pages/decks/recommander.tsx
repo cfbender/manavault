@@ -109,7 +109,7 @@ export function RecommanderDialog({
                   ) : null
                 })}
 
-                <label className="label min-h-10 cursor-pointer justify-start gap-2 rounded-btn border border-base-300 px-3 py-2 text-base-content">
+                <label className="label min-h-10 cursor-pointer justify-start gap-2 rounded-field border border-base-300 px-3 py-2 text-base-content">
                   <input
                     type="checkbox"
                     className="checkbox h-6 w-6"
@@ -241,7 +241,7 @@ function RecommanderCardTile({
               {card.name}
             </div>
           )}
-          <div className="absolute left-2 top-2 rounded-btn bg-base-100/90 px-1.5 py-0.5 text-xs font-black shadow-sm backdrop-blur">
+          <div className="absolute left-2 top-2 rounded-field bg-base-100/90 px-1.5 py-0.5 text-xs font-black shadow-sm backdrop-blur">
             #{card.rank}
           </div>
           <div className="absolute bottom-2 right-2">

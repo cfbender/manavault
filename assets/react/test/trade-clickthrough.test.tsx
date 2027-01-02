@@ -157,7 +157,7 @@ test("trade match rows link to the card page with returnTradeTab=matches and sho
 
   renderWithRouter(<MatchTab />, [matchMock])
 
-  await userEvent.click(await screen.findByRole("button", { name: "Paste list" }))
+  await userEvent.click(await screen.findByRole("radio", { name: "Paste list" }))
   await userEvent.type(screen.getByPlaceholderText(/Jund Charm/i), "1 Sol Ring\n1 Black Lotus")
   await userEvent.click(screen.getByRole("button", { name: "Find matches" }))
 
@@ -165,7 +165,7 @@ test("trade match rows link to the card page with returnTradeTab=matches and sho
   expect(wantLink.getAttribute("href")).toBe("/cards/card-lotus?returnTradeTab=matches")
   expect(screen.getByText("from $90k")).toBeTruthy()
 
-  await userEvent.click(screen.getByRole("button", { name: "It's their wants" }))
+  await userEvent.click(screen.getByRole("radio", { name: "It's their wants" }))
 
   const binderLink = await screen.findByRole("link", { name: "Sol Ring" })
   expect(binderLink.getAttribute("href")).toBe("/cards/card-sol-ring?returnTradeTab=matches")

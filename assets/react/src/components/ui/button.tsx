@@ -4,7 +4,7 @@ import type { ButtonHTMLAttributes } from "react"
 import { cn } from "../../lib/utils"
 
 const buttonVariants = cva(
-  "btn inline-flex items-center justify-center gap-2 rounded-btn text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:pointer-events-none disabled:opacity-50",
+  "btn inline-flex items-center justify-center gap-2 rounded-field text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {

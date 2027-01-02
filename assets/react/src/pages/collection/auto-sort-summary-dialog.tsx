@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../../components/ui/dialog"
-import { ToggleGroup, ToggleGroupItem } from "../../components/ui/toggle-group"
+import { SegmentedControl, SegmentedControlItem } from "../../components/ui/toggle-group"
 import { useMobileHoverReveal } from "../../lib/mobile-hover"
 
 export type AutoSortSummaryMove = {
@@ -121,25 +121,19 @@ export function AutoSortSummaryDialog({
             <div className="space-y-4">
               <div className="flex flex-wrap items-center gap-3">
                 <span className="text-sm font-bold">Group by</span>
-                <ToggleGroup
-                  type="single"
+                <SegmentedControl
                   aria-label="Group moves by location"
                   value={groupBy}
                   onValueChange={(value) => {
                     if (value === "to" || value === "from") setGroupBy(value)
                   }}
-                  className="flex gap-1 rounded-btn border border-base-300 bg-base-100 p-1"
                 >
                   {(["to", "from"] as const).map((value) => (
-                    <ToggleGroupItem
-                      key={value}
-                      value={value}
-                      className="min-h-11 rounded-btn px-4 text-sm font-bold transition-colors hover:bg-base-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary data-[state=on]:bg-primary data-[state=on]:text-primary-content"
-                    >
+                    <SegmentedControlItem key={value} value={value}>
                       {value === "to" ? "To" : "From"}
-                    </ToggleGroupItem>
+                    </SegmentedControlItem>
                   ))}
-                </ToggleGroup>
+                </SegmentedControl>
               </div>
               {locationGroups.map((group, index) => {
                 const headingId =

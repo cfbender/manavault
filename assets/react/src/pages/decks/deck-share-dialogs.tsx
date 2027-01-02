@@ -20,6 +20,7 @@ import {
   SelectValue,
 } from "../../components/ui/select"
 import { Textarea } from "../../components/ui/textarea"
+import { SegmentedControl, SegmentedControlItem } from "../../components/ui/toggle-group"
 import { useToast } from "../../components/ui/toast"
 import { refetchActiveQueries } from "../../lib/apollo"
 import {
@@ -570,24 +571,18 @@ export function ExportDecklistDialog({
                 label="Finish markers"
                 onChange={setIncludeFinish}
               />
-              <div className="inline-flex h-8 items-center gap-0.5 rounded-full border border-base-300 bg-base-100/60 p-0.5">
+              <SegmentedControl
+                size="xs"
+                aria-label="Quantity format"
+                value={quantityStyle}
+                onValueChange={(style) => setQuantityStyle(style as "1x" | "1")}
+              >
                 {(["1x", "1"] as const).map((style) => (
-                  <button
-                    key={style}
-                    type="button"
-                    aria-pressed={quantityStyle === style}
-                    onClick={() => setQuantityStyle(style)}
-                    className={cn(
-                      "h-7 rounded-full px-2.5 text-xs font-bold transition-colors",
-                      quantityStyle === style
-                        ? "bg-primary text-primary-content"
-                        : "text-base-content/70 hover:text-base-content",
-                    )}
-                  >
+                  <SegmentedControlItem key={style} value={style}>
                     {style}
-                  </button>
+                  </SegmentedControlItem>
                 ))}
-              </div>
+              </SegmentedControl>
             </div>
           </div>
 

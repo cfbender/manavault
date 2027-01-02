@@ -10,7 +10,7 @@ import {
 } from "../../components/ui/dialog"
 import { Input } from "../../components/ui/input"
 import { Switch } from "../../components/ui/switch"
-import { ToggleGroup, ToggleGroupItem } from "../../components/ui/toggle-group"
+import { SegmentedControl, SegmentedControlItem } from "../../components/ui/toggle-group"
 import { isCrossOriginIsolated } from "../../lib/cross-origin-isolation"
 import { cn } from "../../lib/utils"
 import { SetCombobox } from "../collection/set-combobox"
@@ -366,30 +366,23 @@ function ThreadsField({ value, onChange }: { value: number; onChange: (threads: 
       <label id={id} className="w-24 shrink-0 text-sm font-bold text-base-content">
         Threads
       </label>
-      <ToggleGroup
-        type="single"
+      <SegmentedControl
+        size="sm"
         aria-labelledby={id}
         value={String(value)}
-        onValueChange={(option) => {
-          if (option) onChange(Number(option))
-        }}
-        className="flex flex-1 gap-1 rounded-btn border border-base-300 bg-base-100 p-1"
+        onValueChange={(option) => onChange(Number(option))}
+        className="flex flex-1"
       >
         {THREAD_OPTIONS.map((option) => (
-          <ToggleGroupItem
+          <SegmentedControlItem
             key={option}
             value={String(option)}
-            className={cn(
-              "min-h-8 flex-1 rounded-btn px-2 text-xs font-black uppercase tracking-wide transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-              option === value
-                ? "bg-primary text-primary-content"
-                : "text-base-content/65 hover:bg-base-200 hover:text-base-content",
-            )}
+            className="flex-1 px-2 font-black uppercase tracking-wide"
           >
             {option === 0 ? "Auto" : option}
-          </ToggleGroupItem>
+          </SegmentedControlItem>
         ))}
-      </ToggleGroup>
+      </SegmentedControl>
     </div>
   )
 }

@@ -8,7 +8,7 @@ import { Button } from "../../components/ui/button"
 import { Input } from "../../components/ui/input"
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "../../components/ui/popover"
 import { useToast } from "../../components/ui/toast"
-import { ToggleGroup, ToggleGroupItem } from "../../components/ui/toggle-group"
+import { SegmentedControl, SegmentedControlItem } from "../../components/ui/toggle-group"
 import { useLocalStorageState } from "../../lib/use-local-storage"
 import { cn, pluralize } from "../../lib/utils"
 import { centsToCurrencyInput, parseCurrencyInputCents } from "./form-helpers"
@@ -93,9 +93,6 @@ const BASIS_COPY = {
   },
 } as const
 
-const TOGGLE_ITEM_CLASS =
-  "min-h-11 rounded-btn px-4 text-sm font-bold transition-colors hover:bg-base-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary data-[state=on]:bg-primary data-[state=on]:text-primary-content sm:min-h-9"
-
 export function CollectionValueDashboard() {
   const [basis, setBasis] = useLocalStorageState<CollectionValueBasis>(
     COLLECTION_VALUE_BASIS_STORAGE_KEY,
@@ -153,42 +150,38 @@ export function CollectionValueDashboard() {
         <span id="value-basis-label" className="text-sm font-bold">
           Compare to
         </span>
-        <ToggleGroup
-          type="single"
+        <SegmentedControl
           aria-labelledby="value-basis-label"
           value={basis}
           onValueChange={(value) => {
             if (value === "purchase" || value === "market") setBasis(value)
           }}
-          className="flex gap-1 rounded-btn border border-base-300 bg-base-100 p-1"
         >
           {(["purchase", "market"] as const).map((value) => (
-            <ToggleGroupItem key={value} value={value} className={TOGGLE_ITEM_CLASS}>
+            <SegmentedControlItem key={value} value={value}>
               {BASIS_COPY[value].toggle}
-            </ToggleGroupItem>
+            </SegmentedControlItem>
           ))}
-        </ToggleGroup>
+        </SegmentedControl>
       </div>
       <ValueOverview basis={shownBasis} dashboard={dashboard} priceSource={priceSource} />
       <div className="flex flex-wrap items-center justify-end gap-3">
         <span id="value-ranking-label" className="text-sm font-bold">
           Rank by
         </span>
-        <ToggleGroup
-          type="single"
+        <SegmentedControl
           aria-labelledby="value-ranking-label"
           value={ranking}
           onValueChange={(value) => {
             if (value === "total" || value === "percent") setRanking(value)
           }}
-          className="flex gap-1 rounded-btn border border-base-300 bg-base-100 p-1"
         >
           {(["total", "percent"] as const).map((value) => (
-            <ToggleGroupItem key={value} value={value} className={TOGGLE_ITEM_CLASS}>
+            <SegmentedControlItem key={value} value={value}>
               {value === "total" ? "Total $" : "Percent %"}
-            </ToggleGroupItem>
+            </SegmentedControlItem>
           ))}
-        </ToggleGroup>
+        </SegmentedControl>
       </div>
       <div className="grid min-w-0 grid-cols-1 gap-5 xl:grid-cols-2">
         <PositionRanking

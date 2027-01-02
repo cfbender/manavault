@@ -6,7 +6,7 @@ import { DeckBox } from "./deck-box"
 export function DeckDetailLoadingState({ deck }: { deck?: DeckBoxFieldsFragment | null }) {
   return (
     <div className="space-y-7">
-      <div className="h-8 w-32 motion-safe:animate-pulse rounded-btn bg-base-300" />
+      <div className="h-8 w-32 motion-safe:animate-pulse rounded-field bg-base-300" />
       {deck ? (
         // The deck the gallery already loaded: its box stands in place, so the
         // gallery's box carries straight into the page.
@@ -33,8 +33,8 @@ export function DeckDetailLoadingState({ deck }: { deck?: DeckBoxFieldsFragment 
               <div className="h-6 w-20 motion-safe:animate-pulse rounded-full bg-base-300" />
             </div>
             <div className="space-y-3">
-              <div className="h-8 max-w-lg motion-safe:animate-pulse rounded-btn bg-base-300" />
-              <div className="h-4 max-w-sm motion-safe:animate-pulse rounded-btn bg-base-300" />
+              <div className="h-8 max-w-lg motion-safe:animate-pulse rounded-field bg-base-300" />
+              <div className="h-4 max-w-sm motion-safe:animate-pulse rounded-field bg-base-300" />
             </div>
           </div>
         </section>

@@ -54,16 +54,16 @@ export function SortDropdown<F extends string>({
         sideOffset={8}
         className="w-[min(18rem,calc(100vw-2rem))] p-3 shadow-2xl"
       >
-        <div className="mb-3 grid grid-cols-2 gap-1 rounded-box bg-base-200 p-1">
+        <div className="segmented-control mb-3 grid grid-cols-2 gap-1 rounded-field border border-base-300 bg-base-100 p-1">
           {(["asc", "desc"] as const).map((direction) => (
             <DropdownMenuItem
               asChild
               key={direction}
               className={[
-                "justify-center rounded-btn px-3 py-2 text-sm font-bold transition-colors",
+                "segmented-control-item justify-center px-3 py-2 text-sm font-bold transition-colors",
                 sort.direction === direction
                   ? "bg-primary text-primary-content shadow-sm"
-                  : "text-base-content/70 hover:bg-base-100",
+                  : "text-base-content/70 hover:bg-base-200",
               ].join(" ")}
               onSelect={() => onSortChange({ ...sort, direction })}
             >
@@ -78,7 +78,7 @@ export function SortDropdown<F extends string>({
               asChild
               key={option.field}
               className={[
-                "flex items-center justify-between rounded-btn px-3 py-2 text-left text-sm transition-colors",
+                "flex items-center justify-between rounded-field px-3 py-2 text-left text-sm transition-colors",
                 sort.field === option.field ? "bg-primary/15 text-primary" : "hover:bg-base-200",
               ].join(" ")}
               onSelect={() => onSortChange({ ...sort, field: option.field })}

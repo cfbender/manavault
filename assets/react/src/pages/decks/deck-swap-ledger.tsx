@@ -1,6 +1,7 @@
 import { ArrowRightLeft, Box, Minus, Plus, Search, X } from "lucide-react"
 import type { ReactNode } from "react"
 
+import { SegmentedControl, SegmentedControlItem } from "../../components/ui/toggle-group"
 import { cn, pluralize } from "../../lib/utils"
 import type { DeckCardEntry } from "./deck-types"
 import { hasCommander } from "./deck-types"
@@ -119,35 +120,25 @@ function CutDestinationToggle({
   ] as const
 
   return (
-    <div
-      role="radiogroup"
+    <SegmentedControl
+      size="xs"
+      tone="neutral"
       aria-label={`Where ${name} goes`}
-      className="inline-flex h-7 items-center gap-0.5 rounded-full border border-base-300 bg-base-100 p-0.5"
+      value={cut.destination}
+      onValueChange={(destination) =>
+        dispatch({
+          type: "set-cut-destination",
+          deckCardId: cut.deckCardId,
+          destination: destination as SwapCut["destination"],
+        })
+      }
     >
       {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          role="radio"
-          aria-checked={cut.destination === option.value}
-          className={cn(
-            "h-6 rounded-full px-2.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-            cut.destination === option.value
-              ? "bg-base-content text-base-100"
-              : "text-base-content/60 hover:text-base-content",
-          )}
-          onClick={() =>
-            dispatch({
-              type: "set-cut-destination",
-              deckCardId: cut.deckCardId,
-              destination: option.value,
-            })
-          }
-        >
+        <SegmentedControlItem key={option.value} value={option.value}>
           {option.label}
-        </button>
+        </SegmentedControlItem>
       ))}
-    </div>
+    </SegmentedControl>
   )
 }
 

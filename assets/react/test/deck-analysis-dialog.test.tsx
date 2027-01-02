@@ -127,7 +127,7 @@ test("submits a trimmed pasted list and polls history while it is analyzed", asy
   const user = userEvent.setup()
   render(<DeckAnalysisDialog open onOpenChange={() => undefined} />)
 
-  await user.click(screen.getByRole("button", { name: "Paste list" }))
+  await user.click(screen.getByRole("radio", { name: "Paste list" }))
   const decklist = screen.getByRole("textbox", { name: /Decklist text/ })
   await user.type(decklist, "  Mainboard\n1 Sol Ring  ")
   await user.click(screen.getByRole("button", { name: "Analyze decklist" }))
@@ -196,7 +196,7 @@ test("offers no copy button while an analysis is pending", async () => {
   const user = userEvent.setup()
   render(<DeckAnalysisDialog open onOpenChange={() => undefined} />)
 
-  await user.click(screen.getByRole("button", { name: "Paste list" }))
+  await user.click(screen.getByRole("radio", { name: "Paste list" }))
   await user.type(screen.getByRole("textbox", { name: /Decklist text/ }), "1 Sol Ring")
   await user.click(screen.getByRole("button", { name: "Analyze decklist" }))
 

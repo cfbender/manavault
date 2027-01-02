@@ -11,7 +11,7 @@ import { SortDropdown } from "../../components/sort-dropdown"
 import { Button } from "../../components/ui/button"
 import { Switch } from "../../components/ui/switch"
 import { useToast } from "../../components/ui/toast"
-import { ToggleGroup, ToggleGroupItem } from "../../components/ui/toggle-group"
+import { SegmentedControl, SegmentedControlItem } from "../../components/ui/toggle-group"
 import { morphCardFrom } from "../../lib/card-morph"
 import {
   buildCollectionFilterQuery,
@@ -50,9 +50,6 @@ export type SetPageProps = {
 
 // Where each set was left, so coming back from a card page lands on the same card.
 const lastPositions = new Map<string, string>()
-
-const VIEW_ITEM_CLASS =
-  "flex min-h-10 items-center gap-2 rounded-btn px-3 text-sm font-bold transition-colors hover:bg-base-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary data-[state=on]:bg-primary data-[state=on]:text-primary-content dark:data-[state=on]:bg-[color-mix(in_oklch,var(--color-primary),var(--color-base-100)_22%)]"
 
 function formatReleased(value?: string | null) {
   if (!value) return null
@@ -266,24 +263,22 @@ function SetPageContent({
           />
           Group by treatment
         </label>
-        <ToggleGroup
-          type="single"
+        <SegmentedControl
           aria-label="View"
           value={view}
           onValueChange={(value) => {
             if (value === "flip" || value === "grid") updateSearch({ view: value })
           }}
-          className="flex gap-1 rounded-box bg-base-200 p-1"
         >
-          <ToggleGroupItem value="flip" className={VIEW_ITEM_CLASS}>
+          <SegmentedControlItem value="flip" className="px-3">
             <Layers className="h-4 w-4" />
             Flip
-          </ToggleGroupItem>
-          <ToggleGroupItem value="grid" className={VIEW_ITEM_CLASS}>
+          </SegmentedControlItem>
+          <SegmentedControlItem value="grid" className="px-3">
             <Rows3 className="h-4 w-4" />
             Grid
-          </ToggleGroupItem>
-        </ToggleGroup>
+          </SegmentedControlItem>
+        </SegmentedControl>
       </div>
 
       <SetSectionNav
@@ -407,7 +402,7 @@ function BackToSets() {
   return (
     <Link
       to="/cards/sets"
-      className="mb-3 inline-flex min-h-9 items-center gap-1.5 rounded-btn px-2 text-sm font-bold text-base-content/70 transition-colors hover:text-base-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+      className="mb-3 inline-flex min-h-9 items-center gap-1.5 rounded-field px-2 text-sm font-bold text-base-content/70 transition-colors hover:text-base-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
     >
       <ArrowLeft className="h-4 w-4" />
       All sets

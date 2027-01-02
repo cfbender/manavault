@@ -1,5 +1,4 @@
-import { ToggleGroup, ToggleGroupItem } from "../../components/ui/toggle-group"
-import { cn } from "../../lib/utils"
+import { SegmentedControl, SegmentedControlItem } from "../../components/ui/toggle-group"
 import { deckZoneDisplayLabel, type DeckZone } from "./deck-types"
 
 // Compact segmented control for picking a deck zone, styled like the
@@ -16,29 +15,23 @@ export function ZoneToggle({
   zones: readonly DeckZone[]
 }) {
   return (
-    <ToggleGroup
-      type="single"
+    <SegmentedControl
+      size="sm"
+      tone="neutral"
       value={value}
       disabled={disabled}
-      onValueChange={(zone) => {
-        if (zone) onChange(zone as DeckZone)
-      }}
-      className="flex flex-wrap gap-1 rounded-btn border border-base-300 bg-base-100 p-1"
+      onValueChange={(zone) => onChange(zone as DeckZone)}
+      className="flex flex-wrap"
     >
       {zones.map((zone) => (
-        <ToggleGroupItem
+        <SegmentedControlItem
           key={zone}
           value={zone}
-          className={cn(
-            "min-h-8 flex-1 rounded-btn px-2 text-xs font-black uppercase tracking-wide transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-            zone === value
-              ? "bg-base-content text-base-100 shadow-inner"
-              : "text-base-content/65 hover:bg-base-200 hover:text-base-content",
-          )}
+          className="flex-1 px-2 font-black uppercase tracking-wide data-[state=on]:shadow-inner"
         >
           {deckZoneDisplayLabel(zone)}
-        </ToggleGroupItem>
+        </SegmentedControlItem>
       ))}
-    </ToggleGroup>
+    </SegmentedControl>
   )
 }

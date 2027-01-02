@@ -176,7 +176,7 @@ export function BinderTab() {
               </span>
             ) : null}
           </Button>
-          <label className="label min-h-10 cursor-pointer justify-start gap-2 rounded-btn border border-base-300 px-3 py-2 text-base-content">
+          <label className="label min-h-10 cursor-pointer justify-start gap-2 rounded-field border border-base-300 px-3 py-2 text-base-content">
             <input
               type="checkbox"
               className="checkbox checkbox-primary h-6 w-6"
@@ -185,7 +185,7 @@ export function BinderTab() {
             />
             <span className="label-text text-sm text-base-content">Only for trade</span>
           </label>
-          <label className="label min-h-10 cursor-pointer justify-start gap-2 rounded-btn border border-base-300 px-3 py-2 text-base-content">
+          <label className="label min-h-10 cursor-pointer justify-start gap-2 rounded-field border border-base-300 px-3 py-2 text-base-content">
             <input
               type="checkbox"
               className="checkbox checkbox-primary h-6 w-6"

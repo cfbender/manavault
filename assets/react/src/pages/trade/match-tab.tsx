@@ -6,6 +6,7 @@ import { EmptyState } from "../../components/card-image"
 import { Button } from "../../components/ui/button"
 import { Input } from "../../components/ui/input"
 import { Textarea } from "../../components/ui/textarea"
+import { SegmentedControl, SegmentedControlItem } from "../../components/ui/toggle-group"
 import type { TradeMatchesMutation } from "../../gql/graphql"
 import { cn, pluralize, titleize } from "../../lib/utils"
 import { TradeMatchesDocument } from "./match-documents"
@@ -94,43 +95,32 @@ export function MatchTab() {
         onSubmit={submit}
       >
         <div className="flex flex-wrap items-center gap-3">
-          <div className="inline-flex h-9 items-center gap-0.5 rounded-full border border-base-300 bg-base-100/60 p-0.5">
+          <SegmentedControl
+            size="sm"
+            aria-label="List source"
+            value={mode}
+            onValueChange={(option) => setMode(option as SourceMode)}
+          >
             {(["url", "paste"] as const).map((option) => (
-              <button
-                key={option}
-                type="button"
-                aria-pressed={mode === option}
-                onClick={() => setMode(option)}
-                className={cn(
-                  "h-8 rounded-full px-3 text-xs font-bold transition-colors",
-                  mode === option
-                    ? "bg-primary text-primary-content"
-                    : "text-base-content/70 hover:text-base-content",
-                )}
-              >
+              <SegmentedControlItem key={option} value={option}>
                 {option === "url" ? "Deck link" : "Paste list"}
-              </button>
+              </SegmentedControlItem>
             ))}
-          </div>
+          </SegmentedControl>
 
-          <div className="inline-flex h-9 items-center gap-0.5 rounded-full border border-base-300 bg-base-100/60 p-0.5">
+          <SegmentedControl
+            size="sm"
+            tone="accent"
+            aria-label="List role"
+            value={role}
+            onValueChange={(option) => setRole(option as ListRole)}
+          >
             {(["haves", "wants"] as const).map((option) => (
-              <button
-                key={option}
-                type="button"
-                aria-pressed={role === option}
-                onClick={() => setRole(option)}
-                className={cn(
-                  "h-8 rounded-full px-3 text-xs font-bold transition-colors",
-                  role === option
-                    ? "bg-accent text-accent-content"
-                    : "text-base-content/70 hover:text-base-content",
-                )}
-              >
+              <SegmentedControlItem key={option} value={option}>
                 {option === "haves" ? "It's their cards" : "It's their wants"}
-              </button>
+              </SegmentedControlItem>
             ))}
-          </div>
+          </SegmentedControl>
         </div>
 
         <p className="text-xs text-base-content/60">

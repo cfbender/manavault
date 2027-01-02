@@ -21,6 +21,7 @@ import {
   DialogTitle,
 } from "../../components/ui/dialog"
 import { Input } from "../../components/ui/input"
+import { SegmentedControl, SegmentedControlItem } from "../../components/ui/toggle-group"
 import {
   Select,
   SelectContent,
@@ -36,7 +37,7 @@ import {
 } from "../../components/ui/dropdown-menu"
 import { Textarea } from "../../components/ui/textarea"
 import { copyTextToClipboard } from "../../lib/clipboard"
-import { cn, safeHttpUrl, titleize } from "../../lib/utils"
+import { safeHttpUrl, titleize } from "../../lib/utils"
 import { formatDate } from "../settings/data"
 import { commanderBracketLabel } from "./deck-bracket"
 import { DeckMarkdown } from "./deck-primer"
@@ -133,31 +134,21 @@ export function DeckAnalysisDialog({
         <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-5">
           <form className="space-y-4" onSubmit={submit}>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-              <div
-                className="inline-flex h-12 w-fit items-center gap-0.5 rounded-full border border-base-300 bg-base-100/60 p-0.5 sm:h-10"
+              <SegmentedControl
+                className="w-fit"
                 aria-label="Decklist source"
-                role="group"
+                value={mode}
+                onValueChange={(option) => {
+                  setMode(option as typeof mode)
+                  setFormError(null)
+                }}
               >
                 {(["url", "text"] as const).map((option) => (
-                  <button
-                    key={option}
-                    type="button"
-                    aria-pressed={mode === option}
-                    onClick={() => {
-                      setMode(option)
-                      setFormError(null)
-                    }}
-                    className={cn(
-                      "h-11 rounded-full px-3 text-xs font-bold transition-colors sm:h-9",
-                      mode === option
-                        ? "bg-primary text-primary-content"
-                        : "text-base-content/70 hover:text-base-content",
-                    )}
-                  >
+                  <SegmentedControlItem key={option} value={option}>
                     {option === "url" ? "Deck link" : "Paste list"}
-                  </button>
+                  </SegmentedControlItem>
                 ))}
-              </div>
+              </SegmentedControl>
 
               <label className="block w-full space-y-2 sm:w-52" htmlFor="deck-list-analysis-format">
                 <span className="block text-sm font-bold text-base-content">Deck format</span>
